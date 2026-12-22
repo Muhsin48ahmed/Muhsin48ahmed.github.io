@@ -3,7 +3,7 @@ test('guide opens recruiter brief, answers a question and finds projects', async
   await page.goto('/')
   await page.getByRole('button', { name: 'Recruiter view' }).click()
   const guide = page.getByRole('dialog', { name: 'Portfolio guide' })
-  await expect(guide.getByText('53k+')).toBeVisible()
+  await expect(guide.getByText('53k+', { exact: true })).toBeVisible()
   await guide.getByRole('button', { name: 'Ask', exact: true }).click()
   await guide.getByRole('textbox', { name: 'Question' }).fill('What did he study?')
   await page.keyboard.press('Enter')
