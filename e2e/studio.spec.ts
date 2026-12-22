@@ -2,6 +2,10 @@ import { test, expect } from './fixtures'
 import AxeBuilder from '@axe-core/playwright'
 
 test('night mode, interactive tools and contact card', async ({ page }) => {
+  // Start in daylight regardless of Nairobi time, preserving the choice across reloads.
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('studio-theme')) localStorage.setItem('studio-theme', 'day')
+  })
   await page.goto('/')
   await page.getByRole('button', { name: 'Switch to night mode' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'night')
