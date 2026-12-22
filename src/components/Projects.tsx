@@ -309,10 +309,13 @@ function ProjectScreens({ items }: { items: Project[] }) {
                         {!reduced && !saveData && (
                           <video
                             className="studio-film"
-                            data-src={movie.preview ?? movie.src}
+                            data-src={horizontal ? movie.horizontal ?? movie.preview : movie.preview}
                             preload="auto"
                             muted
                             playsInline
+                            onError={(e) => {
+                              delete e.currentTarget.dataset.ready
+                            }}
                             onLoadedData={(e) => {
                               e.currentTarget.dataset.ready = 'true'
                             }}

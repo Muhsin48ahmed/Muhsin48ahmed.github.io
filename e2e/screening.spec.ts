@@ -83,7 +83,7 @@ for (const id of ['onyx', 'aurelia']) {
     await card.scrollIntoViewIfNeeded()
     const preview = card.locator('video')
     await expect(preview).toHaveAttribute('data-ready', 'true')
-    const source = await preview.getAttribute('src')
+    const source = await preview.getAttribute('data-src')
     expect(source).toContain(id === 'onyx' ? 'g63-scroll' : 'aurelia-scroll')
     const scrub = (amount: number) =>
       card.evaluate((el, t) => {

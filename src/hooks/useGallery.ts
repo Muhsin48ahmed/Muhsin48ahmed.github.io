@@ -16,6 +16,12 @@ export function useGallery(
 ) {
   useEffect(() => {
     const gallery = ref.current
+    if (!gallery || list || reduced || !window.IntersectionObserver) return
+    return loadPreviews(gallery)
+  }, [ref, list, reduced])
+
+  useEffect(() => {
+    const gallery = ref.current
     const header = document.querySelector<HTMLElement>('.site-header')
     if (!gallery || list || open || !window.IntersectionObserver) return
     const near = new Set<HTMLElement>()
@@ -78,8 +84,6 @@ export function useGallery(
           const card = entry.target as HTMLElement
           if (entry.isIntersecting) {
             near.add(card)
-            const video = card.querySelector('video')
-            if (video && !video.src) video.src = video.dataset.src!
           } else near.delete(card)
         }
         wake()
@@ -111,4 +115,76 @@ export function useGallery(
       })
     }
   }, [ref, list, reduced, open])
+}
+
+// Cache complete, small clips before scrubbing. Seeking a partially buffered MP4
+// otherwise interrupts its download with a new byte-range request on each scroll.
+function loadPreviews(gallery: HTMLUListElement) {
+  const near = new Set<HTMLVideoElement>()
+  const urls = new Map<HTMLVideoElement, string>()
+  let active: { video: HTMLVideoElement; controller: AbortController } | undefined
+  let closed = false
+
+  async function next() {
+    if (closed || active || document.hidden) return
+    let candidate: HTMLVideoElement | undefined
+    let closest = Infinity
+    for (const video of near) {
+      if (video.src) continue
+      const bounds = video.getBoundingClientRect()
+      const distance = Math.abs(bounds.top + bounds.height / 2 - innerHeight / 2)
+      if (distance < closest) {
+        candidate = video
+        closest = distance
+      }
+    }
+    const video = candidate
+    const src = video?.dataset.src
+    if (!video || !src) return
+
+    const controller = new AbortController()
+    active = { video, controller }
+    const timeout = window.setTimeout(() => controller.abort(), 12000)
+    try {
+      const response = await fetch(src, { signal: controller.signal })
+      if (!response.ok) throw new Error('Preview unavailable')
+      const blob = await response.blob()
+      if (closed || controller.signal.aborted) return
+      const url = URL.createObjectURL(blob)
+      urls.set(video, url)
+      video.src = url
+    } catch {
+      // Give the native player one try, retaining the poster if it also fails.
+      if (!closed && near.has(video)) video.src = src
+    } finally {
+      clearTimeout(timeout)
+      active = undefined
+      void next()
+    }
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const video = entry.target as HTMLVideoElement
+        if (entry.isIntersecting) near.add(video)
+        else near.delete(video)
+      }
+      if (active && !near.has(active.video)) active.controller.abort()
+      void next()
+    },
+    { rootMargin: '640px 0px' },
+  )
+  gallery.querySelectorAll<HTMLVideoElement>('video[data-src]').forEach((video) => observer.observe(video))
+  document.addEventListener('visibilitychange', next)
+  return () => {
+    closed = true
+    active?.controller.abort()
+    observer.disconnect()
+    document.removeEventListener('visibilitychange', next)
+    for (const [video, url] of urls) {
+      video.removeAttribute('src')
+      URL.revokeObjectURL(url)
+    }
+  }
 }

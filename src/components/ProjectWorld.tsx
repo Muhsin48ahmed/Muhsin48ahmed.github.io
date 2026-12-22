@@ -116,13 +116,14 @@ export function ProjectWorld({
     if (!video) return
     const preview = document.querySelector<HTMLVideoElement>(`[data-exhibit="${id}"] .card video`)
     if (
+      movie &&
       !chapter &&
       !reduced &&
       preview &&
       preview.currentTime > 0 &&
       preview.currentTime < preview.duration - 0.35
     )
-      video.currentTime = preview.currentTime
+      video.currentTime = (preview.currentTime / preview.duration) * movie.duration
     let resume = !reduced
     let visible = !window.IntersectionObserver
     const sync = () => {
@@ -152,7 +153,7 @@ export function ProjectWorld({
       document.removeEventListener('visibilitychange', sync)
       video.pause()
     }
-  }, [id, view, reduced, chapter])
+  }, [id, view, reduced, chapter, movie])
   const modes =
     chapter || movie?.demo
       ? (['Demo', 'Model', 'Wireframe', 'Architecture', 'Process', 'Explode'] as const)

@@ -6,7 +6,7 @@ test('civic architecture film and sample permit work without personal footage', 
   await item.scrollIntoViewIfNeeded()
   const film = item.locator('video')
   await expect(film).toHaveAttribute('data-ready', 'true')
-  await expect(film).toHaveAttribute('src', /civic-parcels/)
+  await expect(film).toHaveAttribute('data-src', /civic-parcels-scroll/)
   await item.locator('.card').click()
   const inspector = page.locator('.inspector')
   await inspector.getByText('Film', { exact: true }).click()
@@ -104,4 +104,29 @@ test('the closing film passes under About and rewinds on the way back', async ({
   await expect(about.locator('.portrait')).toHaveCSS('opacity', '1')
   await move(0.85)
   await expect.poll(time).toBeLessThan(3.5)
+})
+
+test('vertical gallery scrubs cached previews without fetching the full movies', async ({ page }) => {
+  const requests: string[] = []
+  page.on('request', (request) => {
+    if (request.url().startsWith('http') && request.url().endsWith('.mp4')) requests.push(request.url())
+  })
+  await page.goto('/#work-civic')
+  const card = page.locator('#work-civic')
+  await card.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  const video = card.locator('video')
+  await expect(video).toHaveAttribute('data-ready', 'true')
+  await expect(video).toHaveAttribute('src', /^blob:/)
+  const source = await video.getAttribute('data-src')
+  for (const fraction of [0.7, 0.35, 0.6]) {
+    await video.evaluate((el, y) => {
+      const box = el.getBoundingClientRect()
+      scrollBy({ top: box.top + box.height / 2 - innerHeight * y, behavior: 'instant' })
+    }, fraction)
+    await expect
+      .poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime))
+      .toBeCloseTo(((0.92 - fraction) / 0.66) * 4.95, 0)
+  }
+  expect(requests.filter((url) => source && url.endsWith(source))).toHaveLength(1)
+  expect(requests.some((url) => /civic-parcels-(?!scroll)/.test(url))).toBe(false)
 })

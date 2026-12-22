@@ -10,6 +10,14 @@ import portraitMovie from '../media/portrait.mp4'
 import workspaceMovie from '../media/workspace.mp4'
 import strataDemo from '../media/strata-demo.mp4'
 import aeroDemo from '../media/aero-demo.mp4'
+import civicScroll from '../media/previews/civic-parcels-scroll.mp4'
+import ridesScroll from '../media/previews/nairobi-rain-scroll.mp4'
+import healthScroll from '../media/previews/mombasa-health-scroll.mp4'
+import streamScroll from '../media/previews/stream254-cinema-scroll.mp4'
+import churnScroll from '../media/previews/customer-churn-scroll.mp4'
+import strataScroll from '../media/previews/strata-demo-scroll.mp4'
+import aeroScroll from '../media/previews/aero-demo-scroll.mp4'
+import aureliaScroll from '../media/previews/aurelia-scroll.mp4'
 import onyxPreview from '../media/g63-scroll.mp4'
 import aureliaPreview from '../media/aurelia-scroll.mp4'
 import g63Movie from '../media/g63-film.mp4'
@@ -20,7 +28,8 @@ export { portraitMovie, workspaceMovie }
 
 interface ProjectFilm {
   demo?: boolean
-  preview?: string
+  preview: string
+  horizontal?: string
   src: string
   poster: string
   label: string
@@ -32,6 +41,7 @@ interface ProjectFilm {
 // Story chapters share a cut with the gallery. Their interactive case studies still open in 3D.
 export const storyFilms: Partial<Record<Exhibit, ProjectFilm>> = {
   civic: {
+    preview: civicScroll,
     src: civicParcels,
     poster: '/civic.jpg',
     label: 'Digital public services',
@@ -40,6 +50,7 @@ export const storyFilms: Partial<Record<Exhibit, ProjectFilm>> = {
     credit: 'Architectural visualization · Land administration and building permits.',
   },
   churn: {
+    preview: churnScroll,
     src: customerChurn,
     poster: '/charts/customer-churn.jpg',
     label: 'Customer churn · Leaving the crowd',
@@ -48,6 +59,7 @@ export const storyFilms: Partial<Record<Exhibit, ProjectFilm>> = {
     credit: 'Concept film · Customer churn prediction.',
   },
   health: {
+    preview: healthScroll,
     src: coastalClinic,
     poster: '/charts/mombasa-health.jpg',
     label: 'Public health · A coastal clinic at sunrise',
@@ -56,6 +68,7 @@ export const storyFilms: Partial<Record<Exhibit, ProjectFilm>> = {
     credit: 'Illustrative clinic scene · Mombasa County health data project.',
   },
   stream: {
+    preview: streamScroll,
     src: streamCinema,
     poster: '/charts/stream254-cinema.jpg',
     label: 'Stream254 · A seat at the cinema',
@@ -64,6 +77,7 @@ export const storyFilms: Partial<Record<Exhibit, ProjectFilm>> = {
     credit: 'Concept film · Personalized movie recommendations.',
   },
   rides: {
+    preview: ridesScroll,
     src: nairobiRain,
     poster: '/charts/nairobi-rain.jpg',
     label: 'Nairobi after rain',
@@ -75,6 +89,7 @@ export const storyFilms: Partial<Record<Exhibit, ProjectFilm>> = {
 
 export const projectFilms: Partial<Record<Exhibit, ProjectFilm>> = {
   strata: {
+    preview: strataScroll,
     src: strataDemo,
     demo: true,
     poster: '/charts/strata-studio.jpg',
@@ -83,6 +98,7 @@ export const projectFilms: Partial<Record<Exhibit, ProjectFilm>> = {
     chapters: [0, 1.3, 2.3, 3.5],
   },
   aero: {
+    preview: aeroScroll,
     src: aeroDemo,
     demo: true,
     poster: '/charts/aero-studio.jpg',
@@ -99,8 +115,9 @@ export const projectFilms: Partial<Record<Exhibit, ProjectFilm>> = {
     chapters: [0, 2, 4, 6],
   },
   aurelia: {
+    preview: aureliaScroll,
     src: aureliaMovie,
-    preview: aureliaPreview,
+    horizontal: aureliaPreview,
     poster: '/charts/aurelia.jpg',
     label: 'Aurelia Estates opening film',
     duration: 33.5,
