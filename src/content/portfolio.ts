@@ -111,6 +111,25 @@ export const portfolio: Portfolio = {
       lab: 'surge',
     },
     {
+      title: 'ONYX Motors Virtual Showroom',
+      category: 'Automotive · Full-stack 3D',
+      summary:
+        'I built a luxury dealership concept around the Mercedes-AMG G 63. Visitors can rotate the car, try six paint finishes and take a seat behind the wheel before requesting a private viewing.',
+      impact: 'Interactive 3D exterior · Panoramic cabin tour',
+      highlights: [
+        'The showroom remembers the selected paint colour while visitors explore the dashboard, centre console and passenger seat.',
+        'Buyers can compare vehicles, save a shortlist and share a listing with a QR code.',
+        'A private dealer dashboard brings inventory, enquiries and viewing requests together.',
+      ],
+      stack: ['Next.js', 'TypeScript', 'React Three Fiber', 'Three.js', 'Vercel Blob'],
+      demoUrl: 'https://onyx-car-dealership.vercel.app/',
+      charts: [
+        { src: '/charts/onyx-home.jpg', alt: 'ONYX Motors homepage featuring a black Mercedes-AMG G 63 in a sunlit showroom', width: 1200, height: 750 },
+        { src: '/charts/onyx-paint.jpg', alt: 'Rotatable G 63 exterior with six paint swatches and Obsidian Black selected', width: 1000, height: 660 },
+        { src: '/charts/onyx-cabin.jpg', alt: 'View from the driver’s seat across the steering wheel and dashboard', width: 1000, height: 660 },
+      ],
+    },
+    {
       title: 'Aero Runner Sneaker Configurator',
       category: '3D e-commerce · React Three Fiber',
       summary:
