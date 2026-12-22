@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { useWorld } from '../world/store'
 
-const FOLLOW_EASE = 0.18
 const INTERACTIVE = 'a, button, [role="button"], input, select, textarea, label'
 
-const hasFinePointer = () => typeof window.matchMedia === 'function' && window.matchMedia('(pointer: fine)').matches
+const hasFinePointer = () =>
+  typeof window.matchMedia === 'function' && window.matchMedia('(pointer: fine)').matches
 
-/** Dot + trailing ring that reacts to links and to 3D objects, with a verb inside the ring. Mouse devices only. */
+/** Dot and ring that reacts to links and to 3D objects, with a verb inside the ring. Mouse devices only. */
 export function Cursor() {
   const [isEnabled] = useState(hasFinePointer)
   const [isOverLink, setIsOverLink] = useState(false)
+  const [verb, setVerb] = useState('')
   const worldMode = useWorld((s) => s.cursor)
   const label = useWorld((s) => s.cursorLabel)
   const dot = useRef<HTMLDivElement>(null)
@@ -19,31 +20,46 @@ export function Cursor() {
     if (!isEnabled) return
     const root = document.documentElement
     root.classList.add('has-custom-cursor')
-    const target = { x: -100, y: -100 }
-    const trail = { ...target }
-    let frame = 0
-
     const onMove = (event: PointerEvent) => {
-      target.x = event.clientX
-      target.y = event.clientY
-      if (dot.current) dot.current.style.transform = `translate3d(${target.x}px, ${target.y}px, 0)`
+      if (event.pointerType === 'touch' || !ring.current || !dot.current) return
+      const position = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`
+      ring.current.style.transform = position
+      dot.current.style.transform = position
+      if (ring.current.hidden) {
+        ring.current.hidden = false
+        dot.current.hidden = false
+      }
     }
-    const onOver = (event: PointerEvent) => setIsOverLink(Boolean((event.target as Element).closest?.(INTERACTIVE)))
-    const follow = () => {
-      trail.x += (target.x - trail.x) * FOLLOW_EASE
-      trail.y += (target.y - trail.y) * FOLLOW_EASE
-      if (ring.current) ring.current.style.transform = `translate3d(${trail.x}px, ${trail.y}px, 0)`
-      frame = requestAnimationFrame(follow)
+    const hide = () => {
+      if (ring.current) ring.current.hidden = true
+      if (dot.current) dot.current.hidden = true
     }
-
+    const onOver = (event: PointerEvent) => {
+      const node = event.target as Element
+      setIsOverLink(Boolean(node.closest?.(INTERACTIVE)))
+      setVerb(
+        node.closest?.('.card')
+          ? 'Open'
+          : node.closest?.('.model-stage canvas,#hero canvas')
+            ? 'Drag'
+            : node.closest?.('.plaque,#about canvas')
+              ? 'Explore'
+              : node.closest?.('.front')
+                ? 'Flip'
+                : '',
+      )
+    }
     window.addEventListener('pointermove', onMove, { passive: true })
     document.addEventListener('pointerover', onOver)
-    frame = requestAnimationFrame(follow)
+    hide()
+    document.addEventListener('pointerleave', hide)
+    window.addEventListener('blur', hide)
     return () => {
       root.classList.remove('has-custom-cursor')
       window.removeEventListener('pointermove', onMove)
       document.removeEventListener('pointerover', onOver)
-      cancelAnimationFrame(frame)
+      document.removeEventListener('pointerleave', hide)
+      window.removeEventListener('blur', hide)
     }
   }, [isEnabled])
 
@@ -51,8 +67,8 @@ export function Cursor() {
   const mode = isOverLink ? 'hover' : worldMode
   return (
     <>
-      <div ref={ring} data-cursor="ring" data-mode={mode} aria-hidden="true">
-        <span data-cursor="label">{isOverLink ? '' : (label ?? '')}</span>
+      <div ref={ring} data-cursor="ring" data-mode={verb ? 'action' : mode} aria-hidden="true">
+        <span data-cursor="label">{verb || (isOverLink ? '' : (label ?? ''))}</span>
       </div>
       <div ref={dot} data-cursor="dot" aria-hidden="true" />
     </>

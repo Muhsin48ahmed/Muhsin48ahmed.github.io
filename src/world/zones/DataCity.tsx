@@ -42,7 +42,7 @@ function buildBlocks(sites: readonly Vec3[]): Block[] {
       if (rng() < 0.25) continue
       const wave = Math.abs(Math.sin(x * 0.3) * Math.cos(z * 0.22))
       const height = 0.3 + wave * 2.4 + rng() * 1.1
-      blocks.push({ position: [x, CITY_CENTER[1], z], height, color: new Color(rng() < 0.5 ? CYAN : VIOLET) })
+      blocks.push({ position: [x, CITY_CENTER[1], z], height, color: new Color(rng() < 0.14 ? CYAN : '#a6adde') })
     }
   }
   return blocks
@@ -80,12 +80,12 @@ function Skyline({ sites, isActive }: { sites: readonly Vec3[]; isActive: boolea
     <>
       <instancedMesh ref={bodies} args={[undefined, undefined, blocks.length]}>
         <boxGeometry />
-        <meshStandardMaterial color="#121a36" emissive="#0c1430" metalness={0.6} roughness={0.4} />
+        <meshStandardMaterial color="#dadefe" emissive="#242444" metalness={0.6} roughness={0.4} />
       </instancedMesh>
       <instancedMesh
         ref={(mesh) => {
           caps.current = mesh
-          mesh?.instanceColor === null && blocks.forEach((b, i) => mesh.setColorAt(i, b.color.clone().multiplyScalar(1.4)))
+          mesh?.instanceColor === null && blocks.forEach((b, i) => mesh.setColorAt(i, b.color.clone().multiplyScalar(.96)))
         }}
         args={[undefined, undefined, blocks.length]}
       >
@@ -112,7 +112,7 @@ function MilestoneTower({ milestone, site, height, isCurrent }: { milestone: Mil
     <group position={site}>
       <mesh position={[0, height / 2, 0]}>
         <boxGeometry args={[1.6, height, 1.6]} />
-        <meshStandardMaterial color="#070b18" metalness={0.8} roughness={0.25} emissive={color} emissiveIntensity={isCurrent ? 0.25 : 0.06} />
+        <meshStandardMaterial color="#3627da" metalness={0.8} roughness={0.25} emissive={color} emissiveIntensity={isCurrent ? 0.25 : 0.06} />
         <Edges color={new Color(color).multiplyScalar(GLOW)} threshold={15} />
       </mesh>
       <group ref={beam} position={[0, height + 6, 0]}>
@@ -122,10 +122,10 @@ function MilestoneTower({ milestone, site, height, isCurrent }: { milestone: Mil
         </mesh>
       </group>
       <Billboard position={[0, height + 1.3, 0]}>
-        <Text font={MONO_FONT} fontSize={0.32} color={color} anchorY="bottom" position={[0, 0.55, 0]}>
+        <Text font={MONO_FONT} fontSize={0.32} color="#352489" anchorY="bottom" position={[0, 0.55, 0]}>
           {milestone.period}
         </Text>
-        <Text font={DISPLAY_FONT} fontSize={0.48} color="white" anchorY="top" maxWidth={7} textAlign="center" position={[0, 0.45, 0]}>
+        <Text font={DISPLAY_FONT} fontSize={0.48} color="#141429" anchorY="top" maxWidth={7} textAlign="center" position={[0, 0.45, 0]}>
           {milestone.org}
         </Text>
       </Billboard>
@@ -152,10 +152,10 @@ export function DataCity({ stops, journey }: { stops: number[]; journey: Milesto
         args={[60, 60]}
         cellSize={CELL}
         cellThickness={0.6}
-        cellColor="#1b2440"
+        cellColor="#e4e0f0"
         sectionSize={CELL * 4}
         sectionThickness={1}
-        sectionColor="#2b3a66"
+        sectionColor="#b5acce"
         fadeDistance={45}
         fadeStrength={1.5}
       />

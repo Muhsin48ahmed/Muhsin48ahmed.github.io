@@ -35,15 +35,30 @@ describe('ZoneRail', () => {
     render(<ZoneRail journeyCount={2} />)
     const rail = screen.getByRole('navigation', { name: /zones/i })
     const links = within(rail).getAllByRole('link')
-    expect(links.map((l) => l.getAttribute('href'))).toEqual(['#hero', '#about', '#journey', '#projects', '#contact'])
-    expect(links[1]).toHaveAttribute('aria-current', 'location')
+    expect(links.map((l) => l.getAttribute('href'))).toEqual([
+      '#hero',
+      '#projects',
+      '#about',
+      '#journey',
+      '#contact',
+    ])
+    expect(links[2]).toHaveAttribute('aria-current', 'location')
   })
 })
 
 describe('Cursor labels', () => {
   test('shows the world label inside the ring while over a 3D object', () => {
-    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true, addEventListener() {}, removeEventListener() {} })))
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({ matches: true, addEventListener() {}, removeEventListener() {} })),
+    )
     const { container } = render(<Cursor />)
+    fireEvent.pointerMove(window, { clientX: 150, clientY: 200 })
+    fireEvent.pointerMove(window, { clientX: 162, clientY: 215 })
+    for (const part of ['dot', 'ring']) {
+      const element = container.querySelector<HTMLElement>(`[data-cursor="${part}"]`)
+      expect(element?.style.transform).toBe('translate3d(162px, 215px, 0)')
+    }
     act(() => useWorld.getState().setCursor('grab', 'drag'))
     expect(container.querySelector('[data-cursor="label"]')).toHaveTextContent('drag')
     act(() => useWorld.getState().setCursor('default'))
@@ -76,7 +91,9 @@ describe('ContactForm', () => {
   const fill = () => {
     fireEvent.change(screen.getByLabelText(/name/i), { target: { value: 'Ada' } })
     fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'ada@example.com' } })
-    fireEvent.change(screen.getByLabelText(/message/i), { target: { value: 'Hello there, I have a role for you.' } })
+    fireEvent.change(screen.getByLabelText(/message/i), {
+      target: { value: 'Hello there, I have a role for you.' },
+    })
   }
 
   test('shows validation errors and does not submit an empty form', () => {
@@ -99,7 +116,10 @@ describe('ContactForm', () => {
   })
 
   test('shows the error when sending fails', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 500 })))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('', { status: 500 })),
+    )
     render(<ContactForm to="me@example.com" formId="abc" />)
     fill()
     fireEvent.click(screen.getByRole('button', { name: /send/i }))

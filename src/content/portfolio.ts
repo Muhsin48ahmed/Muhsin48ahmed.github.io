@@ -6,22 +6,22 @@ export const portfolio: Portfolio = {
     name: 'Muhsin Ahmed',
     role: 'Full-Stack Engineer & Data Scientist',
     tagline:
-      'I build production systems end to end — Go APIs, React frontends, PostgreSQL — and bring the data science that makes them smarter.',
+      'I build public services, explore urban data and design interactive experiences for the web.',
     location: 'Nairobi, Kenya',
     email: 'nishum48ahmed@gmail.com',
     // Public web copy (no phone number), exported from resume/ with `node build-resume.cjs … --web`.
     resumeUrl: '/resume.pdf',
     bio: [
-      'I’m a full-stack software developer with a background in data science. Right now I’m building a production e-government platform that digitizes land administration, building permits, property tax, civil registration and revenue collection for a regional government.',
-      'I enjoy owning features end to end — from database and API design to the interfaces citizens and officers use every day — and I bring machine learning, analytics and visualization skills to the products I build.',
+      'I’m Muhsin, a full-stack engineer and data scientist based in Nairobi, Kenya.',
+      'I love taking an idea from a rough sketch to something people can use. My favourite projects bring both sides of my work together. I get to uncover a pattern in the data, then build an interface that lets someone explore it for themselves.',
     ],
     languages: ['English', 'Swahili', 'Somali', 'Arabic'],
     socials: [{ label: 'GitHub', href: 'https://github.com/Muhsin48ahmed' }],
   },
   stats: [
-    { value: '53k+', label: 'applications processed on the platform I build' },
-    { value: '16k+', label: 'official documents issued with QR verification' },
-    { value: '<2s', label: 'search time, down from 10+ minute timeouts' },
+    { value: '53k+', label: 'Applications processed' },
+    { value: '16k+', label: 'QR-verified documents' },
+    { value: '<2s', label: 'Search time' },
   ],
   skillGroups: [
     { name: 'Languages', skills: ['Go', 'TypeScript', 'Python', 'SQL', 'R'] },
@@ -76,7 +76,9 @@ export const portfolio: Portfolio = {
   ],
   projects: [
     {
+      exhibit: 'civic',
       title: 'E-Government Platform',
+      cover: '/civic.jpg',
       category: 'Production · Full-stack',
       summary:
         'Digitizes land administration, building permits, property tax, civil registration and revenue collection for a regional government.',
@@ -89,7 +91,10 @@ export const portfolio: Portfolio = {
       stack: ['Go', 'Gin', 'PostgreSQL', 'NATS', 'React', 'Remix', 'TypeScript'],
     },
     {
+      exhibit: 'rides',
       title: 'Nairobi Surge Pricing Prediction',
+      cover: '/rides.jpg',
+      featured: 'nairobi',
       category: 'Capstone · ML + geospatial',
       summary:
         'Predicts whether a Nairobi ride-hailing trip will be surge-priced and maps where and when surge concentrates, from 3.7M trips plus weather data, triangulated with 35 driver, passenger and expert interviews.',
@@ -111,6 +116,49 @@ export const portfolio: Portfolio = {
       lab: 'surge',
     },
     {
+      exhibit: 'onyx',
+      title: 'ONYX Motors Virtual Showroom',
+      category: 'Automotive · Full-stack 3D',
+      summary:
+        'I built a luxury dealership concept around the Mercedes-AMG G 63. Visitors can rotate the car, try six paint finishes and take a seat behind the wheel before requesting a private viewing.',
+      impact: 'Interactive 3D exterior · Panoramic cabin tour',
+      highlights: [
+        'The showroom remembers the selected paint colour while visitors explore the dashboard, centre console and passenger seat.',
+        'Buyers can compare vehicles, save a shortlist and share a listing with a QR code.',
+        'A private dealer dashboard brings inventory, enquiries and viewing requests together.',
+      ],
+      stack: ['Next.js', 'TypeScript', 'React Three Fiber', 'Three.js', 'Vercel Blob'],
+      demoUrl: 'https://onyx-car-dealership.vercel.app/',
+      charts: [
+        { src: '/charts/onyx-home.jpg', alt: 'ONYX Motors homepage featuring a black Mercedes-AMG G 63 in a sunlit showroom', width: 1200, height: 750 },
+        { src: '/charts/onyx-paint.jpg', alt: 'Rotatable G 63 exterior with six paint swatches and Obsidian Black selected', width: 1000, height: 660 },
+        { src: '/charts/onyx-cabin.jpg', alt: 'View from the driver’s seat across the steering wheel and dashboard', width: 1000, height: 660 },
+      ],
+    },
+    {
+      exhibit: 'aurelia',
+      title: 'Aurelia Estates Virtual Tour',
+      category: 'Real estate · Interactive 3D',
+      summary:
+        'I built a sales site for homes sold before they’re built. It opens with a scroll-driven film, then lets buyers walk through a villa and an apartment room by room in 3D and register their interest at the end.',
+      impact: 'Scroll-scrubbed film · Walkable 3D villa and apartment',
+      highlights: [
+        'Buyers can fly over a dollhouse cutaway, step into any room at eye level and move between rooms through doorway labels or a live floor-plan minimap.',
+        'Scanned materials, a photographed HDRI sky and real furniture models give it a photographic look, with a lighter mode for devices without a GPU.',
+        'Every inquiry records which rooms the buyer looked at, so the sales team knows what caught their eye.',
+        'Each push to main runs 118 unit tests and Playwright checks on desktop and mobile before it deploys.',
+      ],
+      stack: ['React', 'TypeScript', 'React Three Fiber', 'Three.js', 'Vite', 'Playwright'],
+      repoUrl: 'https://github.com/Muhsin48ahmed/real-estate-virtual-tour',
+      demoUrl: 'https://muhsin48ahmed.github.io/real-estate-virtual-tour/',
+      charts: [
+        { src: '/charts/tour-film.jpg', alt: 'Opening film frame: a modern home lit at dusk under the headline “Exceptional homes, before they’re built.”', width: 1200, height: 750 },
+        { src: '/charts/tour-overview.jpg', alt: 'Dollhouse cutaway of the villa with labelled rooms, a pool terrace and the floor-plan minimap', width: 1000, height: 625 },
+        { src: '/charts/tour-living.jpg', alt: 'Eye-level view of the living room with a leather lounge chair, sofa and a wall of sliding glass', width: 1000, height: 625 },
+      ],
+    },
+    {
+      exhibit: 'aero',
       title: 'Aero Runner Sneaker Configurator',
       category: '3D e-commerce · React Three Fiber',
       summary:
@@ -130,6 +178,7 @@ export const portfolio: Portfolio = {
       ],
     },
     {
+      exhibit: 'bakery',
       title: 'Ember & Oak Bakery',
       category: 'Full-stack · 3D scanned menu',
       summary:
@@ -149,7 +198,9 @@ export const portfolio: Portfolio = {
       ],
     },
     {
+      exhibit: 'strata',
       title: 'STRATA Launch Page',
+      featured: 'strata',
       category: '3D web · Scroll storytelling',
       summary:
         'A scroll-driven launch page for STRATA, a concept energy drink "built in four layers". The can is modelled in code and splits apart as you scroll to reveal its four strata.',
@@ -164,11 +215,14 @@ export const portfolio: Portfolio = {
       demoUrl: 'https://muhsin48ahmed.github.io/strata-launch/',
       charts: [
         { src: '/charts/strata-hero.jpg', alt: 'STRATA launch page hero with the 3D can leaning over the wordmark', width: 1200, height: 750 },
-        { src: '/charts/strata-layers.jpg', alt: 'STRATA can split open to show its four layers with callouts', width: 1200, height: 750 },
+        { src: '/charts/strata-open.jpg', alt: 'The four layers inside the STRATA can', width: 1152, height: 720 },
       ],
     },
     {
+      exhibit: 'health',
       title: 'Unified Public Health Information System',
+      cover: '/charts/mombasa-health.jpg',
+      featured: 'health',
       category: 'Health data · Analysis',
       summary:
         'Consolidated multiple health data sources into one platform for Mombasa County, supporting public-health decisions and universal health coverage.',
@@ -180,7 +234,9 @@ export const portfolio: Portfolio = {
       stack: ['Data collection', 'Data analysis', 'Data integration'],
     },
     {
+      exhibit: 'churn',
       title: 'Customer Churn Prediction',
+      cover: '/charts/customer-churn.jpg',
       category: 'Machine learning',
       summary:
         'Churn model on 3,333 customers with 21 features. Handled class imbalance with SMOTE and compared four model families.',
@@ -197,7 +253,9 @@ export const portfolio: Portfolio = {
       ],
     },
     {
+      exhibit: 'stream',
       title: 'Stream254 Recommender',
+      cover: '/charts/stream254-cinema.jpg',
       category: 'Recommender systems',
       summary:
         'Personalized movie recommendations from 100,000+ MovieLens ratings, comparing KNN, SVD and NMF collaborative filtering.',

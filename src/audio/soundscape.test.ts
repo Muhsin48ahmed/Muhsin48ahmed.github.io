@@ -5,6 +5,7 @@ function fakeAudioContext() {
   const param = () => ({
     value: 0,
     setValueAtTime: vi.fn(),
+    setTargetAtTime: vi.fn(),
     linearRampToValueAtTime: vi.fn(),
     exponentialRampToValueAtTime: vi.fn(),
     cancelScheduledValues: vi.fn(),
@@ -13,9 +14,18 @@ function fakeAudioContext() {
     const n: Record<string, unknown> = { connect: vi.fn(() => n), start: vi.fn(), stop: vi.fn() }
     return n
   }
-  const created = { oscillators: 0, gains: 0 }
+  const created = { oscillators: 0, gains: 0, sources: 0 }
   class FakeContext {
     currentTime = 0
+    sampleRate = 8000
+    createBuffer(channels: number, length: number) {
+      const samples = Array.from({ length: channels }, () => new Float32Array(length))
+      return { getChannelData: (index: number) => samples[index] }
+    }
+    createBufferSource() {
+      created.sources++
+      return node()
+    }
     destination = node()
     resume = vi.fn(async () => {})
     createGain() {
@@ -53,8 +63,15 @@ describe('soundscape', () => {
     expect(afterStart).toBeGreaterThanOrEqual(3) // hum voices + LFO
     soundscape.blip('open')
     expect(created.oscillators).toBe(afterStart + 1)
+    expect(created.sources).toBe(3)
+    soundscape.blip('key')
+    expect(created.sources).toBe(5)
+    soundscape.scene('silent')
+    soundscape.blip('turn')
+    soundscape.scene('home')
     soundscape.stop()
     soundscape.blip('click')
-    expect(created.oscillators).toBe(afterStart + 1)
+    expect(created.sources).toBe(5)
+    expect(created.oscillators).toBe(afterStart + 2)
   })
 })

@@ -1,0 +1,238 @@
+.profile-intro > div:last-child {
+  min-width: 0;
+}
+.profile-intro .section-heading h2 {
+  margin-bottom: clamp(18px, 1.55vw, 30px);
+}
+.profile-story .voice-picker,
+.personal-notes .notes-index {
+  display: flex;
+  gap: clamp(16px, 2vw, 34px);
+  border-bottom: 1px solid var(--hairline);
+  margin-bottom: clamp(20px, 1.7vw, 32px);
+}
+.voice-picker button,
+.notes-index button {
+  position: relative;
+  min-height: 44px;
+  padding: 0 0 9px;
+  font: 500 clamp(13px, 1vw, 16px)/1.35 var(--font-sans);
+  letter-spacing: -0.015em;
+}
+.voice-picker button::after,
+.notes-index button::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+:is(.voice-picker, .notes-index) button[aria-pressed='true'] {
+  color: var(--color-accent);
+}
+:is(.voice-picker, .notes-index) button[aria-pressed='true']::after {
+  transform: scaleX(1);
+}
+.profile-story #bio p:first-child {
+  font-size: clamp(24px, 2.12vw, 37px);
+  line-height: 1.18;
+  text-wrap: balance;
+  letter-spacing: -0.028em;
+}
+.profile-story #bio p:last-child {
+  max-width: 62ch;
+  line-height: 1.62;
+  text-wrap: pretty;
+  margin-bottom: 0;
+}
+.profile-story .autograph {
+  margin: clamp(14px, 1.15vw, 22px) 0 0;
+  width: clamp(140px, 13vw, 210px);
+}
+.story-project,
+.notes-page a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+}
+.story-project span {
+  display: inline-block;
+  font-size: 0.72em;
+  vertical-align: top;
+  margin-left: 2px;
+}
+.profile-intro .statline {
+  margin-top: clamp(18px, 1.9vw, 34px);
+  padding-top: clamp(16px, 1.6vw, 28px);
+}
+.personal-notes {
+  margin-top: clamp(44px, 5vw, 90px);
+  padding: 0 1px;
+}
+.personal-notes .notes-index {
+  margin-bottom: clamp(24px, 2.2vw, 40px);
+}
+.notes-page ol {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4vw;
+}
+.notes-page li span {
+  color: var(--color-accent);
+  font: var(--annotation);
+  letter-spacing: 0.1em;
+}
+.notes-page h3,
+.notes-page > p {
+  font:
+    normal clamp(25px, 2vw, 36px)/1.22 'Times New Roman',
+    serif;
+  letter-spacing: -0.026em;
+  text-wrap: pretty;
+}
+.notes-page h3 {
+  margin: 9px 0;
+}
+.notes-page > p {
+  max-width: 56ch;
+}
+.notes-page li p {
+  font: 400 clamp(15px, 1.08vw, 18px)/1.6 var(--font-sans);
+  max-width: 42ch;
+  text-wrap: pretty;
+}
+.notes-page a {
+  display: inline-block;
+  font: 500 15px var(--font-sans);
+  letter-spacing: normal;
+}
+:is(.profile-story, .personal-notes) :is(button, a):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .voice-copy,
+  .notes-page {
+    animation: profile-arrive 0.43s cubic-bezier(0.18, 0.76, 0.24, 1) both;
+  }
+  @keyframes profile-arrive {
+    from {
+      transform: translateY(6px);
+      opacity: 0.35;
+    }
+  }
+  .voice-picker button::after,
+  .notes-index button::after {
+    transition: transform 0.32s cubic-bezier(0.2, 0.85, 0.22, 1);
+  }
+  .profile-story .autograph[data-visible='true'] path {
+    animation: sign-profile 2.1s 0.22s both linear;
+    stroke-dasharray: 1;
+  }
+  @keyframes sign-profile {
+    0% {
+      stroke-dashoffset: 1;
+    }
+    22% {
+      stroke-dashoffset: 0.77;
+    }
+    49% {
+      stroke-dashoffset: 0.53;
+    }
+    72% {
+      stroke-dashoffset: 0.24;
+    }
+    81% {
+      stroke-dashoffset: 0.21;
+    }
+    100% {
+      stroke-dashoffset: 0;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .portrait-depth {
+      position: absolute;
+      inset: 0;
+      background: url('/muhsin-ahmed.webp') center/cover no-repeat;
+      clip-path: polygon(
+        0 80%,
+        24% 69%,
+        34% 61%,
+        34% 55%,
+        29% 49%,
+        28% 41%,
+        26% 32%,
+        29% 22%,
+        39% 16%,
+        52% 14%,
+        62% 16%,
+        71% 22%,
+        74% 33%,
+        72% 44%,
+        69% 51%,
+        64% 57%,
+        64% 64%,
+        72% 71%,
+        96% 79%,
+        100% 90%,
+        100% 100%,
+        0 100%
+      );
+      transition: transform 0.5s ease-out;
+      z-index: 1;
+    }
+    .portrait-frame img {
+      transition: transform 0.5s ease-out;
+    }
+    .portrait[data-lit] .portrait-frame img {
+      transform: scale(1.028) translate(calc(-0.55% * var(--px)), calc(-0.45% * var(--py)));
+      transition-duration: 0.2s;
+    }
+    .portrait[data-lit] .portrait-depth {
+      transform: scale(1.034) translate(calc(0.32% * var(--px)), calc(0.22% * var(--py)));
+      transition-duration: 0.2s;
+    }
+    .portrait-frame::after {
+      z-index: 3;
+    }
+    .profile-story button:hover,
+    .personal-notes button:hover {
+      color: var(--color-accent);
+    }
+  }
+}
+@media (max-width: 800px) {
+  .profile-story .voice-picker {
+    justify-content: space-between;
+    gap: 5px;
+  }
+  .personal-notes .notes-index {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 14px;
+  }
+  .notes-index button {
+    text-align: left;
+    padding: 6px 0;
+  }
+  .notes-page ol {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .notes-page li {
+    display: grid;
+    grid-template-columns: 35px auto;
+  }
+  .notes-page li span {
+    padding-top: 6px;
+  }
+  .notes-page h3 {
+    margin: 0 0 5px;
+  }
+  .notes-page li p {
+    grid-column: 2;
+  }
+}

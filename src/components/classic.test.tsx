@@ -15,7 +15,7 @@ afterEach(() => {
 
 describe('immersive view links to the classic view', () => {
   test('from the hero', () => {
-    render(<Hero profile={portfolio.profile} stats={portfolio.stats} />)
+    render(<Hero profile={portfolio.profile} />)
     expect(screen.getByRole('link', { name: /classic view/i })).toHaveAttribute('href', './?view=classic')
   })
 
@@ -40,8 +40,9 @@ describe('classic view', () => {
   })
 
   test('the hero drops the 3D-only hints', () => {
-    render(<Hero profile={portfolio.profile} stats={portfolio.stats} />)
-    expect(screen.queryByText(/scroll to fly/i)).not.toBeInTheDocument()
+    useWorld.getState().markLoaded()
+    const { container } = render(<Hero profile={portfolio.profile} />)
+    expect(container.querySelector('video')).toBeNull()
     expect(screen.queryByRole('link', { name: /classic view/i })).not.toBeInTheDocument()
   })
 
@@ -57,7 +58,9 @@ describe('classic view', () => {
 
   test('project cards in the same row reveal one after the other', () => {
     render(<Projects items={portfolio.projects} />)
-    const delays = portfolio.projects.map((p) => screen.getByRole('article', { name: p.title }).style.getPropertyValue('--reveal-delay'))
+    const delays = portfolio.projects.map((p) =>
+      screen.getByRole('article', { name: p.title }).style.getPropertyValue('--reveal-delay'),
+    )
     expect(delays.slice(0, 2)).toEqual(['0', '120'])
   })
 

@@ -1,0 +1,334 @@
+/* Scroll positions drive the composition in both directions. Keep the original
+   one-shot reveals for classic view and engines without view timelines. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
+    html[data-view='immersive'] main {
+      /* Do not let overflow:hidden create a local scroll container for child timelines. */
+      > section:not(#hero),
+      #honours {
+        overflow: clip;
+      }
+      #hero {
+        view-timeline: --intro;
+      }
+      .section-heading {
+        view-timeline: --heading;
+        opacity: 1;
+        filter: none;
+        transform: none;
+        transition: none;
+      }
+      .section-heading .word {
+        transition: none;
+        animation: typeset cubic-bezier(0.2, 0.72, 0.25, 1) both;
+        animation-timeline: --heading;
+        animation-range: entry 0% entry 95%;
+      }
+      .section-heading .word + .word {
+        animation-range: entry 14% entry 100%;
+      }
+      #hero .intro {
+        --copy-drift: 15svh;
+        @media (max-width: 800px) {
+          --copy-drift: 0px;
+        }
+        transform-origin: left center;
+        animation: retreat-copy linear both;
+        animation-timeline: --intro;
+        animation-range: exit 0% exit 84%;
+      }
+      #hero figure {
+        --drift: min(9svh, 8vw);
+        animation: retreat-metal linear both;
+        animation-timeline: --intro;
+        animation-range: exit 0% exit 100%;
+      }
+      #hero::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(transparent 15%, #10382e44);
+        animation: veil linear both;
+        animation-timeline: --intro;
+        animation-range: exit 0% exit 90%;
+      }
+      #projects {
+        box-shadow: 0 -18px 55px #102a2210;
+        animation: lift-sheet linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 52%;
+      }
+
+      #about {
+        view-timeline: --studio;
+        border-top-color: transparent;
+      }
+      #about::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: #fffef9;
+        animation: wash-out linear both;
+        animation-timeline: --studio;
+        animation-range: entry 0% entry 78%;
+      }
+      #about .split {
+        position: relative;
+      }
+      #about .visual {
+        view-timeline: --keys;
+      }
+      .visual .art-stage {
+        animation: keyboard-arrival ease-out both;
+        animation-timeline: --keys;
+        animation-range: entry 0% entry 82%;
+      }
+      .statline::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 auto;
+        height: 1px;
+        background: #9c8659;
+        animation: rule-out ease-out both;
+        animation-timeline: --metrics;
+        animation-range: entry 0% entry 100%;
+      }
+      .statline {
+        position: relative;
+        view-timeline: --metrics;
+      }
+
+      /* The green spread opens out from the paper. Keep the text at its
+         natural size and animate the outer edges alone. */
+      #journey {
+        animation: open-atlas cubic-bezier(0.42, 0, 0.35, 1) both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 70%;
+      }
+      .map {
+        view-timeline: --atlas;
+      }
+      #terrain g {
+        transform-origin: center;
+        animation: survey ease-out both;
+        animation-timeline: --atlas;
+        animation-range: entry 0% entry 94%;
+      }
+      .route-trace {
+        animation: trace linear both;
+        animation-timeline: --atlas;
+        animation-range: entry 10% entry 86%;
+      }
+
+      #honours {
+        box-shadow: 0 -16px 64px #0617122b;
+        animation: lift-sheet linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 68%;
+      }
+      #contact {
+        view-timeline: --closing;
+      }
+      .invitation h2 {
+        animation: closing-title cubic-bezier(0.16, 0.74, 0.24, 1) both;
+        animation-timeline: --closing;
+        animation-range: entry 5% entry 76%;
+      }
+      #contact::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(ellipse at 50% 100%, #94c4ac80, transparent 68%);
+        animation: closing-light linear both;
+        animation-timeline: --closing;
+        animation-range: entry 0% entry 100%;
+      }
+      .bottom {
+        position: relative;
+      }
+    }
+  }
+}
+
+@keyframes retreat-copy {
+  to {
+    transform: translateY(var(--copy-drift)) scale(0.92);
+    opacity: 0.24;
+  }
+}
+@keyframes retreat-metal {
+  to {
+    transform: translateY(var(--drift)) scale(0.74) rotate(9deg);
+  }
+}
+@keyframes wash-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes veil {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes lift-sheet {
+  from {
+    border-radius: min(6vw, 76px) min(6vw, 76px) 0 0;
+  }
+  to {
+    border-radius: 0;
+  }
+}
+@keyframes keyboard-arrival {
+  from {
+    transform: translate(-4%, 8%) scale(0.86);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes rule-out {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes open-atlas {
+  from {
+    clip-path: inset(0 6% 0 round min(8vw, 110px) min(8vw, 110px) 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 round 0 0 0 0);
+  }
+}
+@keyframes survey {
+  from {
+    transform: scale(1.32) rotate(-12deg);
+    opacity: 0.2;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes closing-title {
+  from {
+    transform: translateY(0.34em) scale(0.82);
+    opacity: 0.18;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes closing-light {
+  from {
+    transform: translateY(50%);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes typeset {
+  from {
+    opacity: 0.82;
+    transform: translateY(0.45em) rotate(2deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The fixed layer lives above the header, below project dialogs. */
+.travelling-portrait {
+  display: none;
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 21;
+  overflow: hidden;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 1px rgb(156 126 75 / calc(0.48 * var(--rim))),
+    0 8px 28px rgb(17 46 41 / calc(0.17 * var(--lift))),
+    calc(-10px * var(--depth)) 20px 54px -35px rgb(17 46 41 / calc(0.66 * var(--open)));
+  will-change: transform;
+}
+.travelling-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% calc(35% + 15% * var(--open));
+  /* Overscan keeps the frame filled as the photo drifts independently. */
+  transform: translate(calc(1.5% * var(--depth)), calc(-2.5% * var(--depth)))
+    scale(calc(1 + 0.08 * var(--depth)));
+}
+.travelling-portrait::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, #fff9e644, transparent 46%, #112e291a);
+  opacity: var(--depth);
+}
+html[data-portrait] .travelling-portrait {
+  display: block;
+}
+html[data-portrait] :is(.hero-byline img, .profile-intro .portrait) {
+  opacity: 0;
+}
+html[data-view='immersive'] .profile-intro .portrait {
+  transition: none;
+  transform: none;
+  filter: none;
+}
+html[data-view='immersive']:not([data-portrait]) .profile-intro .portrait {
+  opacity: 1;
+}
+
+/* The outer portrait stays still for hit testing and the scroll handoff. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :where(html[data-view='immersive']:not([data-portrait])) .portrait-frame {
+    pointer-events: none;
+    transition: transform 520ms ease-out, box-shadow 520ms ease-out;
+  }
+  .portrait-frame::after {
+    content: '';
+    position: absolute;
+    inset: -50%;
+    background: radial-gradient(ellipse closest-side, #fff3d62b, transparent 68%);
+    opacity: 0;
+    transition: opacity 400ms ease-out, transform 180ms ease-out;
+  }
+  .portrait[data-lit] .portrait-frame {
+    transform: perspective(1200px) rotateX(calc(-4deg * var(--py))) rotateY(calc(5deg * var(--px)));
+    box-shadow: calc(-12px * var(--px)) calc(24px - 9px * var(--py)) 52px -30px #112e2999;
+    transition-duration: 180ms;
+  }
+  .portrait[data-lit] .portrait-frame::after {
+    opacity: 1;
+    transform: translate(calc(25% * var(--px)), calc(25% * var(--py)));
+  }
+}

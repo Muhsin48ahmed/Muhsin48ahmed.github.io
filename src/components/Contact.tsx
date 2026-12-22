@@ -1,61 +1,101 @@
+import { ArrowUpRightIcon } from '@phosphor-icons/react/dist/csr/ArrowUpRight'
 import type { Profile } from '../content/types'
+import { useState } from 'react'
+import { paths, useAudience } from './audience'
+import { AutoLighting } from './Lighting'
+import { Skyline } from './Continuity'
+import { CallingCard } from './Studio'
 import { getViewMode } from '../content/viewMode'
 import { ContactForm } from './ContactForm'
-import { SectionHeader } from './SectionHeader'
-
-const FORMSPREE_ID = import.meta.env.VITE_FORMSPREE_ID ?? ''
 
 export function Contact({ profile }: { profile: Profile }) {
+  const role = useAudience((s) => s.role)
+  const [choice, pick] = useState<{ role: typeof role; topic: string }>()
+  const topics: Record<string, string> = {
+    'Engineering role': 'Go · React · PostgreSQL',
+    'Data science': 'Python · SQL · Power BI',
+    'Web product': 'React · TypeScript · Go',
+    '3D experience': 'Three.js · WebGL · TypeScript',
+  }
+  const topic = choice?.role === role ? choice.topic : role ? paths[role].topic : ''
+  const [sent, setSent] = useState(false)
   return (
-    <section id="contact" aria-labelledby="contact-title" className="relative flex min-h-[100svh] flex-col justify-center px-5 pt-28 pb-10 classic:min-h-0 classic:pt-20 sm:px-10">
-      <div className="mx-auto w-full max-w-7xl">
-        <div className="max-w-2xl">
-          <SectionHeader id="contact" title="Let’s build something." />
-          <p data-reveal className="max-w-lg text-lg leading-relaxed text-slate-400">
-            Open to full-stack, data science and ML engineering roles — and to ambitious projects.{' '}
-            {getViewMode() === 'classic' ? 'Send a message below, or email me directly.' : 'Step through the portal, or just send an email.'}
-          </p>
+    <section id="contact" aria-labelledby="contact-title">
+      {getViewMode() !== 'classic' && (
+        <svg className="finale" viewBox="0 0 1440 560" preserveAspectRatio="none" aria-hidden="true">
+          {Array.from({ length: 28 }, (_, i) => (
+            <path
+              key={i}
+              d={`M-60 ${60 + i * 13} C420 ${-270 + i * 28} 620 ${830 - i * 9} 1000 250 S1340 ${-170 + i * 30} 1510 320`}
+              pathLength="1"
+            />
+          ))}
+        </svg>
+      )}
+      <div className={getViewMode() === 'classic' ? undefined : 'farewell'}>
+        <div className="invitation" data-reveal>
+          <div className="availability">Available for work</div>
+          <h2 id="contact-title">
+            Let’s <i>talk.</i>
+          </h2>
+          <p>I’m open to engineering and data science roles.</p>
+          {getViewMode() !== 'classic' && (
+            <div className="collaboration">
+              <label>
+                Talk to me about{' '}
+                <select
+                  aria-label="Collaboration topic"
+                  value={topic}
+                  onChange={(e) => pick({ role, topic: e.target.value })}
+                >
+                  <option value="">Select a topic</option>
+                  {Object.keys(topics).map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+                </select>
+              </label>
+              {topic && <small aria-live="polite">{topics[topic]}</small>}
+            </div>
+          )}
           <a
-            data-reveal
-            href={`mailto:${profile.email}`}
-            className="text-gradient mt-8 inline-block font-display text-[clamp(1.35rem,3.6vw,2.9rem)] font-bold [overflow-wrap:anywhere] hover:opacity-80"
+            className="email"
+            href={'mailto:' + profile.email + (topic ? '?subject=' + encodeURIComponent(topic + ' enquiry') : '')}
           >
             {profile.email}
+            <ArrowUpRightIcon size={20} />
           </a>
-          <div data-reveal className="mt-8">
-            <ContactForm to={profile.email} formId={FORMSPREE_ID} />
-          </div>
-          <div data-reveal className="mt-6 flex flex-wrap items-center gap-3">
-            {profile.resumeUrl && (
-              <a
-                data-magnetic
-                href={profile.resumeUrl}
-                download={`${profile.name.replace(/\s+/g, '-')}-CV.pdf`}
-                className="btn bg-white text-ink hover:bg-neon-cyan"
-              >
-                Download résumé
-              </a>
-            )}
-            {profile.socials.map((social) => (
-              <a
-                key={social.label}
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-magnetic
-                className="btn border border-line bg-white/[0.04] text-white backdrop-blur-xl hover:border-neon-violet"
-              >
-                {social.label}
-              </a>
-            ))}
-          </div>
+          <details className="contact-form">
+            <summary>Send a message</summary>
+            <ContactForm
+              onSent={() => setSent(true)}
+              to={profile.email}
+              formId={import.meta.env.VITE_FORMSPREE_ID ?? ''}
+            />
+          </details>
         </div>
+        {getViewMode() !== 'classic' && <CallingCard sent={sent} profile={profile} />}
       </div>
-      <footer className="mx-auto mt-24 flex w-full max-w-7xl justify-between font-mono text-[11px] text-dim">
-        <span>
-          © {new Date().getFullYear()} {profile.name}
-        </span>
-        <span>{profile.location}</span>
+      {getViewMode() !== 'classic' && <Skyline />}
+      <footer className="bottom">
+        <a href="#hero">
+          {profile.name} © {new Date().getFullYear()}
+        </a>
+        {profile.socials.map((s) => (
+          <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer">
+            {s.label} <span aria-hidden="true">↗</span>
+          </a>
+        ))}
+        {profile.resumeUrl && (
+          <a
+            href={profile.resumeUrl}
+            aria-label="Download résumé"
+            download={profile.name.replaceAll(' ', '-') + '-CV.pdf'}
+          >
+            Résumé ↓
+          </a>
+        )}
+        {getViewMode() !== 'classic' && <AutoLighting />}
+        <a href="#hero">Back to top ↑</a>
       </footer>
     </section>
   )

@@ -32,7 +32,8 @@ export function initialTier(device: DeviceHints): QualityTier {
   if (device.saveData) return 'low'
   const cores = device.hardwareConcurrency
   const memory = device.deviceMemory
-  if ((cores !== undefined && cores < WEAK_CORES) || (memory !== undefined && memory < WEAK_MEMORY_GB)) return 'low'
+  if ((cores !== undefined && cores < WEAK_CORES) || (memory !== undefined && memory < WEAK_MEMORY_GB))
+    return 'low'
   if (device.isMobile || device.prefersReducedMotion) return 'medium'
   if (cores === undefined || memory === undefined) return 'medium'
   return 'high'
@@ -80,4 +81,35 @@ export function readDeviceHints(): DeviceHints {
     saveData: nav.connection?.saveData ?? false,
     prefersReducedMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
   }
+}
+
+// Measure the frame immediately after drawing. Idle time and the film's deliberate
+// 25 fps cadence shouldn't force a lower quality tier.
+let sampledAt = -1,
+  count = 0,
+  total = 0,
+  fast = 0
+export function frameQuality(now: number) {
+  const state = useQuality.getState()
+  if (sampledAt < 0) state.start(initialTier(readDeviceHints()))
+  if (sampledAt !== now) {
+    sampledAt = now
+    requestAnimationFrame((next) => {
+      const delta = next - now
+      if (delta > 250 || document.hidden) {
+        count = total = fast = 0
+        return
+      }
+      total += delta
+      if (++count < 60) return
+      if (total / count > 29) state.decline()
+      fast = total / count < 18 ? fast + 1 : 0
+      if (fast >= 5) {
+        state.incline()
+        fast = 0
+      }
+      total = count = 0
+    })
+  }
+  return useQuality.getState().settings
 }

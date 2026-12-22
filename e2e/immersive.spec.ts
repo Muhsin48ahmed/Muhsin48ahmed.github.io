@@ -10,17 +10,40 @@ test.describe('immersive view', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Muhsin Ahmed' })).toBeVisible()
     await expect(page.getByText('Full-Stack Engineer & Data Scientist').first()).toBeVisible()
     // The visible number counts up to the stat; a screen-reader copy holds the final value from the start.
-    await expect(page.locator('#hero dd [aria-hidden="true"]').first()).toHaveText('53k+')
+    await page.locator('#about dd').first().scrollIntoViewIfNeeded()
+    await expect(page.locator('#about dd [aria-hidden="true"]').first()).toHaveText('53k+')
   })
 
   test('navigating to a section updates the active menu item', async ({ page, isMobile }) => {
+    if (isMobile) await page.getByRole('button', { name: 'Menu', exact: true }).click()
     await page.getByRole('banner').getByRole('link', { name: 'Projects' }).click()
+    if (isMobile) await page.getByRole('button', { name: 'Menu', exact: true }).click()
     await expect(page).toHaveURL(/#projects$/)
     await expect(page.getByRole('heading', { name: 'Selected work' })).toBeInViewport()
-    await expect(page.getByRole('banner').getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'location')
-    if (!isMobile) {
-      await expect(page.locator('nav[aria-label="Zones"] a[aria-current="location"]')).toContainText('Projects')
-    }
+    await expect(page.getByRole('banner').getByRole('link', { name: 'Projects' })).toHaveAttribute(
+      'aria-current',
+      'location',
+    )
+  })
+
+  test('changes form, switches project layouts and selects a checkpoint', async ({ page }) => {
+    await page.getByRole('button', { name: /Helix/ }).click()
+    await expect(page.getByRole('button', { name: /Helix/ })).toHaveAttribute('aria-pressed', 'true')
+    await page.getByText('List view').click()
+    await expect(page.locator('.list .card')).toHaveCount(10)
+    await page.getByText('Gallery view').click()
+    await expect(page.locator('.card:visible')).toHaveCount(10)
+    await page.locator('.pin').nth(1).click()
+    await expect(page.locator('.milestone button').nth(1)).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  test('selects a skill with the rendered keyboard', async ({ page }) => {
+    const pad = page.locator('#about canvas')
+    await pad.scrollIntoViewIfNeeded()
+    await expect(page.locator('#about .art-stage img')).toHaveCount(0)
+    const size = await pad.boundingBox()
+    await pad.click({ position: { x: size!.width * 0.57, y: size!.height * 0.57 } })
+    await expect(page.locator('#skills .highlight')).toHaveCount(1)
   })
 
   test('opens a project, runs the surge lab and closes with Escape', async ({ page }) => {
@@ -54,6 +77,7 @@ test.describe('immersive view', () => {
       await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' })
     })
     await page.locator('#contact').scrollIntoViewIfNeeded()
+    await page.getByText('Send a message').click()
     const form = page.locator('form')
     await form.getByRole('button', { name: /send/i }).click()
     await expect(form.getByRole('alert')).toHaveCount(3)
@@ -63,6 +87,7 @@ test.describe('immersive view', () => {
     await form.getByLabel('Message').fill('Hello Muhsin, I have a data science role for you.')
     await form.getByRole('button', { name: /send/i }).click()
     await expect(page.getByText(/thanks — message received/i)).toBeVisible()
+    await expect(page.locator('.envelope')).toBeVisible()
     expect(posted).toMatchObject({ name: 'Ada Lovelace', email: 'ada@example.com' })
   })
 
@@ -78,4 +103,26 @@ test.describe('immersive view', () => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     expect(overflow).toBeLessThanOrEqual(0)
   })
+})
+
+test('each project renders its own exhibit and opens the corresponding case study', async ({ page }) => {
+  await page.goto('/')
+  // Ten sequential case studies share a software WebGL renderer in headless Chrome.
+  test.setTimeout(120_000)
+  const exhibits = page.locator('[data-exhibit]')
+  await expect(exhibits).toHaveCount(10)
+  for (const item of await exhibits.all()) {
+    await item.scrollIntoViewIfNeeded()
+    const title = await item.locator('.projectTitle').innerText()
+    if (await item.locator('canvas').count()) {
+      await expect(item.locator('.exhibit-art')).toHaveAttribute('data-ready', '')
+    } else if (await item.locator('video').count()) {
+      await expect(item.locator('video')).toHaveAttribute('data-ready', 'true')
+    } else {
+      await expect(item.locator('.screens img')).toHaveCount(2)
+    }
+    await item.locator('button').click()
+    await expect(page.getByRole('dialog', { name: title })).toBeVisible()
+    await page.keyboard.press('Escape')
+  }
 })

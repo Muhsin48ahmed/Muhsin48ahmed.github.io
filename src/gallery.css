@@ -1,0 +1,355 @@
+/* Keep the header readable as each project passes underneath it. */
+.site-header[data-project='civic'] {
+  --tint: #edbf74;
+}
+.site-header[data-project='rides'] {
+  --tint: #66b7f5;
+}
+.site-header[data-project='onyx'] {
+  --tint: #c79455;
+}
+.site-header[data-project='aurelia'] {
+  --tint: #f4b5a4;
+}
+.site-header[data-project='aero'] {
+  --tint: #ff7246;
+}
+.site-header[data-project='bakery'] {
+  --tint: #df985d;
+}
+.site-header[data-project='strata'] {
+  --tint: #cddc57;
+}
+.site-header[data-project='health'] {
+  --tint: #54d8b0;
+}
+.site-header[data-project='churn'] {
+  --tint: #91abc9;
+}
+.site-header[data-project='stream'] {
+  --tint: #fa8580;
+}
+html[data-view='immersive'] .site-header nav::before {
+  background: linear-gradient(155deg, #ffffff24, transparent 54%);
+  background-color: color-mix(in srgb, var(--glass, #fffdf4e8) 80%, var(--tint, transparent));
+  backdrop-filter: blur(15px) saturate(120%);
+  transition:
+    opacity 0.25s,
+    background-color 0.45s;
+}
+html[data-view='immersive'] .site-header[data-project]:not([data-project='']) .reading {
+  background: linear-gradient(90deg, var(--color-accent), var(--tint));
+}
+html[data-view='immersive'] .section-heading h2,
+html[data-view='immersive'] .exhibition .projectTitle,
+html[data-view='immersive'] .cinema .case-copy > h3 {
+  font-family: 'Times New Roman', Georgia, serif;
+  letter-spacing: -0.052em;
+  line-height: 1.02;
+  text-wrap: balance;
+  font-kerning: normal;
+}
+html[data-view='immersive'] .cinema .case-copy > h3 {
+  font-size: clamp(38px, 4.4vw, 86px);
+  font-weight: 400;
+}
+.exhibition .category,
+.section-heading .kicker,
+.milestone .period {
+  font: 500 clamp(10px, 0.82vw, 13px)/1.55 var(--font-mono);
+  letter-spacing: 0.105em;
+  text-transform: uppercase;
+}
+.exhibition .impact {
+  max-width: 34ch;
+  text-wrap: pretty;
+}
+.exhibition .card {
+  isolation: isolate;
+}
+.exhibition .card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--pattern, none);
+  mask-image: linear-gradient(90deg, transparent 15%, black 80%);
+}
+.exhibition [data-exhibit='civic'] {
+  --pattern: repeating-linear-gradient(90deg, transparent 0 69px, #84623423 70px 71px);
+}
+.exhibition [data-exhibit='rides'] {
+  --pattern: radial-gradient(circle, #aed6ff45 1px, transparent 1.5px) 0 0/22px 22px;
+}
+.exhibition [data-exhibit='health'] {
+  --pattern: repeating-radial-gradient(circle at 74% 50%, transparent 0 46px, #c4ffe824 47px 48px);
+}
+.exhibition [data-exhibit='churn'] {
+  --pattern:
+    linear-gradient(#2e58631a 1px, transparent 1px) 0 0/48px 48px,
+    linear-gradient(90deg, #2e58631a 1px, transparent 1px) 0 0/48px 48px;
+}
+.exhibition [data-exhibit='stream'] {
+  --pattern: linear-gradient(118deg, transparent 34%, #ffad6b30 48%, transparent 76%);
+}
+.exhibition [data-exhibit='bakery'] {
+  --pattern: radial-gradient(ellipse at 90% 10%, #fff8df99, transparent 65%);
+}
+.exhibition [data-film] .exhibit-art::after {
+  display: none;
+}
+.exhibition [data-film] .exhibit-art {
+  overflow: hidden;
+}
+.exhibition .card > .film-meter {
+  display: block;
+  height: 2px;
+  background: color-mix(in srgb, currentColor 19%, transparent);
+  margin-bottom: 20px;
+  max-width: 10rem;
+}
+.film-meter::before {
+  content: '';
+  display: block;
+  height: 100%;
+  background: var(--tone);
+  transform-origin: left;
+  transform: scaleX(var(--played, 0));
+}
+@media (min-width: 801px) {
+  .exhibition [data-exhibit='aurelia'] .exhibit-art {
+    mask-image: linear-gradient(90deg, transparent 4%, #0001 20%, black 51%);
+  }
+  .exhibition [data-demo] .exhibit-art {
+    inset: 12% 3% 12% 48%;
+    display: grid;
+    align-content: center;
+    mask-image: none;
+    overflow: visible;
+  }
+  .exhibition [data-demo] .exhibit-art :is(video, img) {
+    top: 50%;
+    translate: 0 -50%;
+    height: auto;
+    aspect-ratio: 1.6;
+    border-radius: 12px;
+    box-shadow: 0 24px 65px -24px #070a1399;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Keep the list item in flow so the next card can pass over this one. */
+  .gallery .exhibition {
+    gap: clamp(14px, 1.65vw, 28px);
+  }
+  .exhibition > li .card:not(:focus-visible) {
+    transform: translateY(calc(min(40%, 34svh, 300px) * var(--recede, 0)))
+      scale(calc(1 - 0.065 * var(--recede, 0)));
+  }
+  .exhibition > li .card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    background: #03100f;
+    opacity: calc(0.58 * var(--recede, 0));
+  }
+  .exhibition > li .card:focus-visible::after {
+    opacity: 0;
+  }
+  .exhibition [data-film]:not([data-demo]) .exhibit-art :is(video, .poster) {
+    scale: calc(1 + 0.05 * var(--played, 0));
+  }
+  @supports (animation-timeline: view(inline)) {
+    .filmstrip li {
+      view-timeline: --slide inline;
+    }
+    .filmstrip .card:not(:focus-visible) {
+      animation: slide-focus linear both;
+      animation-timeline: --slide;
+    }
+    @keyframes slide-focus {
+      0%,
+      100% {
+        opacity: 0.48;
+        scale: 0.95;
+      }
+      42%,
+      58% {
+        opacity: 1;
+        scale: 1;
+      }
+    }
+  }
+}
+.related-work {
+  margin: 18px 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #fff8e8;
+  border-block: 1px solid #fff3;
+  padding: 12px 0;
+  font-size: 15px;
+}
+.related-work img {
+  width: 24%;
+  aspect-ratio: 1.6;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.related-work span {
+  flex: 1;
+}
+.related-work small {
+  display: block;
+  color: #f2c889;
+  font: 11px var(--font-mono);
+  margin-bottom: 6px;
+}
+.related-work:hover {
+  color: #f2c889;
+}
+.role-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.brief .role-filter button[aria-pressed='true'] {
+  background: var(--color-body);
+  color: var(--color-ink);
+}
+.guide .brief .role-brief .brief-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  padding: 12px 2px;
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--color-line);
+}
+.brief-link small {
+  display: block;
+  margin-top: 4px;
+}
+.brief-link:hover {
+  color: var(--color-accent);
+}
+.role-brief {
+  margin-bottom: 18px;
+}
+.role-brief p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+@media (max-width: 600px) {
+  .guide .brief .numbers {
+    gap: 8px;
+    align-items: start;
+    font-size: 10px;
+  }
+  .brief .numbers b {
+    font-size: 26px;
+  }
+  .brief .brief-actions {
+    flex-wrap: wrap;
+  }
+}
+.workflow,
+.study-charts {
+  margin: 24px 0;
+  padding: 18px 0;
+  border-block: 1px solid var(--color-line);
+}
+:is(.workflow, .study-charts) > div:first-child {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+:is(.workflow, .study-charts) button {
+  font-size: 13px;
+  padding-bottom: 6px;
+  opacity: 0.78;
+  border-bottom: 2px solid transparent;
+}
+:is(.workflow, .study-charts) button[aria-pressed='true'] {
+  border-color: currentColor;
+  opacity: 1;
+}
+.workflow strong {
+  display: block;
+  font:
+    italic clamp(28px, 3vw, 48px)/1.1 Georgia,
+    serif;
+  margin: 18px 0 10px;
+  color: var(--color-accent);
+}
+.workflow p {
+  line-height: 1.55;
+  font-size: 15px;
+  min-height: 3.1em;
+}
+.study-charts img {
+  width: 100%;
+  max-height: 400px;
+  object-fit: contain;
+  background: white;
+  margin: 18px 0 10px;
+  border-radius: 8px;
+}
+.study-charts span {
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.project-player {
+  height: auto;
+}
+[data-case='aero'] .project-player,
+[data-case='strata'] .project-player {
+  aspect-ratio: 1.6;
+}
+.guide:has(.brief) .tabs {
+  position: sticky;
+  top: 0;
+  background: var(--color-ink);
+  padding-top: 6px;
+  z-index: 2;
+}
+.guide:has(.brief) > div {
+  padding-top: 8px;
+}
+.brief .brief-actions {
+  margin-top: 16px;
+  font-size: 14px;
+}
+.brief-actions .primary {
+  padding: 11px 22px;
+}
+.brief-actions a:last-child {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 480px) {
+  .guide .brief .role-filter button {
+    font-size: 12px;
+    margin-right: 0;
+    padding: 7px 9px;
+  }
+  .guide .role-filter {
+    gap: 4px;
+  }
+  .guide .brief .brief-actions {
+    gap: 14px;
+  }
+  .guide .brief .brief-actions a {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-view='immersive'] .site-header nav::before {
+    transition: none;
+  }
+}

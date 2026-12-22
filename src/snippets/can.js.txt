@@ -1,0 +1,19 @@
+    halves[0].position.x = e * SPLIT_DISTANCE;
+    halves[0].rotation.y = -e * 0.35;
+    halves[1].position.x = -e * SPLIT_DISTANCE;
+    halves[1].rotation.y = e * 0.35;
+
+    lid.position.y = e * LID_LIFT;
+    tab.position.set(0, TAB_OFFSET.y + e * TAB_LIFT, TAB_OFFSET.z);
+    tab.rotation.x = -e * 0.7;
+    bottom.position.y = -e * BOTTOM_DROP;
+
+    core.visible = e > 0.002;
+    const pitch = LAYER_HEIGHT + LAYER_GAP + e * LAYER_SPREAD;
+    layers.forEach((layer, i) => {
+      const focus = Math.max(0, 1 - Math.abs(s.focus - i)) * e;
+      layer.position.set(focus * 0.12, CORE_CENTER + (1.5 - i) * pitch, 0);
+      layer.scale.setScalar(1 + focus * 0.05);
+      layer.material.emissiveIntensity = 0.06 + focus * 0.4;
+    });
+

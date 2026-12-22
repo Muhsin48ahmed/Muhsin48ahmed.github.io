@@ -1,22 +1,42 @@
-/** Synthesised ambience: a low hum plus short blips for hover, click and open. No audio files, no network. */
+import { createFoley } from './foley'
 
-export type BlipKind = 'hover' | 'click' | 'open'
+export type BlipKind = 'hover' | 'click' | 'open' | 'turn' | 'key'
 
-const HUM_GAIN = 0.07
+const HUM_GAIN = 0.034
 const FADE_IN_S = 1.6
 const FADE_OUT_S = 0.8
-const BLIP_GAIN = 0.045
+const BLIP_GAIN = 0.014
 
 const BLIPS: Record<BlipKind, { from: number; to: number; seconds: number; type: OscillatorType }> = {
+  turn: { from: 220, to: 330, seconds: 0.62, type: 'sine' },
+  key: { from: 220, to: 104, seconds: 0.085, type: 'sine' },
   hover: { from: 880, to: 1320, seconds: 0.07, type: 'sine' },
-  click: { from: 520, to: 260, seconds: 0.12, type: 'triangle' },
-  open: { from: 330, to: 990, seconds: 0.32, type: 'sine' },
+  click: { from: 245, to: 105, seconds: 0.08, type: 'triangle' },
+  open: { from: 146.83, to: 220, seconds: 0.68, type: 'sine' },
 }
 
 class Soundscape {
   private ctx: AudioContext | null = null
   private master: GainNode | null = null
   private humGain: GainNode | null = null
+  private foley?: ReturnType<typeof createFoley>
+  private setting = 'home'
+  scene(name: string) {
+    this.setting = name
+    this.foley?.scene(name)
+    this.visibility()
+  }
+  project(id: string) {
+    if (this.isRunning && !document.hidden && this.setting !== 'silent') this.foley?.project(id)
+  }
+  visibility() {
+    if (!this.ctx || !this.master) return
+    this.master.gain.setTargetAtTime(
+      this.isRunning && !document.hidden && this.setting !== 'silent' ? 1 : 0,
+      this.ctx.currentTime,
+      0.04,
+    )
+  }
   private isRunning = false
 
   private ensure(): AudioContext | null {
@@ -24,7 +44,7 @@ class Soundscape {
     if (typeof AudioContext === 'undefined') return null
     this.ctx = new AudioContext()
     this.master = this.ctx.createGain()
-    this.master.gain.value = 1
+    this.master.gain.value = 0
     this.master.connect(this.ctx.destination)
     return this.ctx
   }
@@ -37,7 +57,11 @@ class Soundscape {
     if (!this.humGain) this.humGain = this.buildHum(ctx, this.master)
     this.humGain.gain.cancelScheduledValues(ctx.currentTime)
     this.humGain.gain.linearRampToValueAtTime(HUM_GAIN, ctx.currentTime + FADE_IN_S)
+    if (!this.foley) this.foley = createFoley(ctx, this.master)
+    this.foley?.scene(this.setting)
     this.isRunning = true
+    if (this.setting !== 'home') this.project(this.setting)
+    this.visibility()
   }
 
   stop(): void {
@@ -45,10 +69,13 @@ class Soundscape {
     this.humGain.gain.cancelScheduledValues(this.ctx.currentTime)
     this.humGain.gain.linearRampToValueAtTime(0, this.ctx.currentTime + FADE_OUT_S)
     this.isRunning = false
+    this.visibility()
   }
 
   blip(kind: BlipKind): void {
     if (!this.isRunning || !this.ctx || !this.master) return
+    if (document.hidden || this.setting === 'silent') return
+    this.foley?.cue(kind)
     const { from, to, seconds, type } = BLIPS[kind]
     const now = this.ctx.currentTime
     const osc = this.ctx.createOscillator()
@@ -56,7 +83,8 @@ class Soundscape {
     osc.type = type
     osc.frequency.setValueAtTime(from, now)
     osc.frequency.exponentialRampToValueAtTime(to, now + seconds)
-    gain.gain.setValueAtTime(BLIP_GAIN, now)
+    gain.gain.setValueAtTime(0, now)
+    gain.gain.linearRampToValueAtTime(kind === 'turn' ? 0.012 : BLIP_GAIN, now + (kind === 'turn' ? 0.085 : 0.006))
     gain.gain.exponentialRampToValueAtTime(0.0001, now + seconds)
     osc.connect(gain).connect(this.master)
     osc.start(now)

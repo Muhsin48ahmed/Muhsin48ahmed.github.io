@@ -1,115 +1,106 @@
-import type { Profile, Stat } from '../content/types'
+import { Tilt } from './Tilt'
+import { useEffect, useState } from 'react'
+import { ArrowUpRightIcon } from '@phosphor-icons/react/dist/csr/ArrowUpRight'
+import { ArrowDownIcon } from '@phosphor-icons/react/dist/csr/ArrowDown'
+import { ArrowsClockwiseIcon } from '@phosphor-icons/react/dist/csr/ArrowsClockwise'
+import type { Profile } from '../content/types'
 import { getViewMode } from '../content/viewMode'
-import { useCountUp } from '../hooks/useCountUp'
-import { useWorld } from '../world/store'
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
+import { paths, useAudience } from './audience'
+import { KineticArt, forms } from './KineticArt'
+import { ViewSwitch } from './ViewSwitch'
 
-interface HeroProps {
-  profile: Profile
-  stats: Stat[]
-}
-
-function AnimatedName({ name }: { name: string }) {
-  let letterIndex = 0
+export function Hero({ profile }: { profile: Profile }) {
+  const reduced = usePrefersReducedMotion()
+  const [paused, setPaused] = useState(reduced)
+  const [intro] = useState(() => !location.hash && scrollY === 0 && !reduced)
+  const role = useAudience((s) => s.role)
+  const [mode, setMode] = useState(0)
+  const [first, ...last] = profile.name.split(' ')
+  const letters = (word: string, offset = 0) =>
+    Array.from(word, (char, i) => (
+      <span className="letter" key={i} style={{ animationDelay: 0.77 + 0.037 * (offset + i) + 's' }}>
+        {char}
+      </span>
+    ))
+  const classic = getViewMode() === 'classic'
+  useEffect(() => setPaused(reduced), [reduced])
   return (
-    <h1
-      aria-label={name}
-      className="font-display text-[clamp(3.4rem,11vw,9.5rem)] leading-[0.88] font-bold tracking-[-0.04em] text-white"
-    >
-      {name.split(' ').map((word, w) => (
-        <span key={word} aria-hidden="true" className="block overflow-hidden pb-[0.06em]">
-          {[...word].map((char) => (
-            // Gradient per letter: background-clip:text on the parent doesn't reach transformed children.
-            <span key={letterIndex} className={`letter ${w === 1 ? 'text-gradient' : ''}`} style={{ '--i': letterIndex++ } as React.CSSProperties}>
-              {char}
-            </span>
-          ))}
-        </span>
-      ))}
-    </h1>
-  )
-}
-
-// Starts once the hero name has mostly risen in.
-const STAT_COUNT_DELAY_MS = 600
-
-function StatValue({ value, isActive }: { value: string; isActive: boolean }) {
-  const shown = useCountUp(value, isActive, { delayMs: STAT_COUNT_DELAY_MS })
-  return (
-    <dd className="font-display text-3xl font-bold text-white tabular-nums sm:text-4xl">
-      <span aria-hidden="true">{shown}</span>
-      <span className="sr-only">{value}</span>
-    </dd>
-  )
-}
-
-export function Hero({ profile, stats }: HeroProps) {
-  const isLoaded = useWorld((s) => s.isLoaded)
-  const isClassic = getViewMode() === 'classic'
-
-  return (
-    <section
-      id="hero"
-      aria-label="Introduction"
-      className={`relative flex min-h-[100svh] items-center px-5 pt-24 pb-16 classic:min-h-0 classic:pt-32 sm:px-10 ${isLoaded ? 'is-intro-done' : ''}`}
-    >
-      <div className="mx-auto w-full max-w-7xl">
-        <div className="max-w-3xl">
-          <p data-reveal className="eyebrow flex items-center gap-2">
-            <span className="relative flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-neon-lime opacity-60" />
-              <span className="relative inline-flex size-2 rounded-full bg-neon-lime" />
-            </span>
-            {profile.location} · open to opportunities
-          </p>
-          <div className="mt-6">
-            <AnimatedName name={profile.name} />
-          </div>
-          <p data-reveal style={{ '--reveal-delay': 500 } as React.CSSProperties} className="mt-6 font-mono text-base text-neon-cyan sm:text-lg">
-            {profile.role}
-          </p>
-          <p
-            data-reveal
-            style={{ '--reveal-delay': 650 } as React.CSSProperties}
-            className="mt-5 max-w-xl text-lg leading-relaxed text-slate-400"
-          >
-            {profile.tagline}
-          </p>
-          <div data-reveal style={{ '--reveal-delay': 800 } as React.CSSProperties} className="mt-9 flex flex-wrap gap-3">
-            <a href="#about" data-magnetic className="btn bg-white text-ink hover:bg-neon-cyan">
-              {isClassic ? 'About me ↓' : 'Explore the world ↓'}
-            </a>
-            <a href="#contact" data-magnetic className="btn border border-line bg-white/[0.04] text-white backdrop-blur-xl hover:border-neon-violet">
-              Get in touch
+    <section id="hero" aria-label="Introduction">
+      <div className="intro">
+        <h1 aria-label={profile.name} className={intro && !classic ? 'name-reveal' : undefined}>
+          {intro && !classic ? letters(first!) : first}{' '}
+          <i>{intro && !classic ? letters(last.join(' '), first!.length) : last.join(' ')}</i>
+        </h1>
+        <div className="hero-byline">
+          <img src="/muhsin-ahmed.webp" alt="" width="1122" height="1402" />
+          <div>
+            <p>{profile.role.replace(' & ', '\n& ')}</p>
+            <a className="availability" href="#contact">
+              Available for work
             </a>
           </div>
-          <dl
-            data-reveal
-            style={{ '--reveal-delay': 950 } as React.CSSProperties}
-            className="mt-14 grid max-w-2xl grid-cols-3 gap-4 rounded-2xl bg-ink/50 p-3 backdrop-blur-md sm:gap-8 sm:bg-transparent sm:p-0 sm:backdrop-blur-none"
-          >
-            {stats.map((stat) => (
-              <div key={stat.label} className="flex flex-col-reverse gap-1 border-l border-line pl-4">
-                <dt className="text-xs leading-snug text-dim">{stat.label}</dt>
-                <StatValue value={stat.value} isActive={isLoaded} />
-              </div>
-            ))}
-          </dl>
-          {!isClassic && (
-            <p data-reveal style={{ '--reveal-delay': 1100 } as React.CSSProperties} className="mt-8 font-mono text-xs text-dim">
-              Prefer a lighter page?{' '}
-              <a href="./?view=classic" className="text-slate-300 underline underline-offset-4 hover:text-white">
-                Classic view
-              </a>
-            </p>
+        </div>
+        <div className="actions">
+          <a href={role ? '#' + paths[role].link : '#projects'} className="action-button primary">
+            {role ? paths[role].cta : 'Explore work'} <ArrowDownIcon size={18} />
+          </a>
+          {profile.resumeUrl && (
+            <a
+              aria-label="Résumé — Download CV"
+              href={profile.resumeUrl}
+              download={profile.name.replaceAll(' ', '-') + '-CV.pdf'}
+            >
+              Résumé <ArrowUpRightIcon size={18} />
+            </a>
           )}
         </div>
+        {!classic && (
+          <div className="guide-links">
+            <button data-studio="story">▷ Watch my story</button>
+            <button data-guide="Recruiter view">Recruiter view</button>
+            <button data-guide="Ask">Ask about me ↗</button>
+          </div>
+        )}
       </div>
-      {!isClassic && (
-        <div aria-hidden="true" className="absolute right-10 bottom-8 hidden flex-col items-center gap-3 lg:flex">
-          <span className="font-mono text-[10px] tracking-[0.3em] text-dim uppercase">scroll to fly</span>
-          <span className="scroll-cue h-12 w-px bg-gradient-to-b from-neon-cyan to-transparent" />
+      <figure>
+        {!classic && mode === 0 && !reduced && !paused && (
+          <figcaption className="network-caption">
+            Service network &nbsp; / &nbsp; API · Messaging · Storage
+          </figcaption>
+        )}
+        <KineticArt keyboard={false} mode={mode} paused={paused} reduced={reduced} />
+      </figure>
+      <div className="art-footer">
+        <div className="caption">
+          Portfolio &nbsp;/&nbsp; {new Date().getFullYear()} {!classic && <ViewSwitch />}
         </div>
-      )}
+        {!classic && (
+          <div className="rotation">
+            <ArrowsClockwiseIcon size={18} /> Drag to rotate{' '}
+            <button onClick={() => setPaused(!paused)}>{paused ? 'Play' : 'Pause'}</button>
+          </div>
+        )}
+        <div className="modes">
+          {!classic && !paused && !reduced && <Tilt />}
+          {(classic ? forms.slice(0, 3) : forms).map((form, i) => (
+            <button
+              key={form}
+              aria-label={form === 'MA' ? 'MA monogram' : undefined}
+              aria-pressed={mode === i}
+              onClick={(e) => {
+                setMode(i)
+                const figure = e.currentTarget.closest('section')?.querySelector('figure')
+                if (figure && figure.getBoundingClientRect().top < 0)
+                  figure.scrollIntoView({ block: 'center', behavior: reduced ? 'instant' : 'smooth' })
+              }}
+            >
+              <sup>0{i + 1}</sup>
+              {form}
+            </button>
+          ))}
+        </div>
+      </div>
     </section>
   )
 }

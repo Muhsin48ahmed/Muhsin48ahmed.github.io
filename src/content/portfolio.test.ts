@@ -37,7 +37,7 @@ describe('sections', () => {
   })
 
   test('captionFor returns the zone caption', () => {
-    expect(captionFor('projects')).toContain('holo deck')
+    expect(captionFor('projects')).toContain('Project index')
   })
 
   test('journeyStopId names each milestone stop', () => {
@@ -58,6 +58,14 @@ function imageSize(file: Buffer): [number, number] {
 }
 
 describe('project charts', () => {
+  test('every project has a local gallery image', () => {
+    for (const project of portfolio.projects) {
+      const src = project.cover ?? project.charts?.[0]?.src
+      expect(src).toBeTruthy()
+      expect(existsSync(resolve(__dirname, '../../public', src!.slice(1)))).toBe(true)
+    }
+  })
+
   test('every chart image ships in public/', () => {
     const charts = portfolio.projects.flatMap((p) => p.charts ?? [])
     expect(charts.length).toBeGreaterThan(0)

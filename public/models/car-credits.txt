@@ -1,0 +1,51 @@
+G 63 Mansory exterior study
+Adapted from “Mercedes G63 AMG Mansory” by RADMATTER12
+https://sketchfab.com/3d-models/mercedes-g63-amg-mansory-c92158ae4faf422e870319d0e92703ac
+Creative Commons Attribution 4.0
+https://creativecommons.org/licenses/by/4.0/
+Source copy via Allen Institute for AI Objaverse
+https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-127/c92158ae4faf422e870319d0e92703ac.glb
+
+Changes include reconstructed wheels and brakes, grille, lights, adjusted materials, selectable body finishes, mesh compression and studio lighting. This styling study differs from the stock SUV and does not represent manufacturer colours, availability or endorsement.
+
+Studio Small 09 from Poly Haven. CC0.
+https://polyhaven.com/a/studio_small_09
+https://polyhaven.com/license
+
+Additional showroom exteriors
+
+The following six works were obtained via the Allen Institute for AI
+Objaverse archive. Each is marked CC BY in the archived Sketchfab metadata.
+Creative Commons Attribution 4.0   https://creativecommons.org/licenses/by/4.0/
+
+Adaptations include scaling, orientation, material and paint replacement,
+geometry simplification and Meshopt compression. The Cullinan received new
+wheels and grille details. These illustrative models may differ from the
+advertised model year, options and bodywork. No endorsement is implied.
+
+gt.glb  /  Bentley Continental GT Hi by Panghu007
+https://sketchfab.com/3d-models/be0eef815fe5423f8b2ebd2906701e07
+https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-010/be0eef815fe5423f8b2ebd2906701e07.glb
+
+911.glb  /  Porsche 911 Turbo S 2020 by fewdd
+https://sketchfab.com/3d-models/68d8ef218d7e42adbd4425dc43629705
+https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-023/68d8ef218d7e42adbd4425dc43629705.glb
+
+urus.glb  /  Lamborghini Urus 2018 by Kai Xiang
+https://sketchfab.com/3d-models/32964087f5d24c3e90482724ddfc2fef
+https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-022/32964087f5d24c3e90482724ddfc2fef.glb
+
+cullinan.glb  /  Rolls Royce Cullinan by NewViStudios
+https://sketchfab.com/3d-models/61f16a1d5be2403abcdd8fa552f730f7
+https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-144/61f16a1d5be2403abcdd8fa552f730f7.glb
+
+ghost.glb  /  Rolls Royce Ghost by impozzible
+https://sketchfab.com/3d-models/f93b7cfaff924ade9b2d0b7b5e5e6418
+https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-005/f93b7cfaff924ade9b2d0b7b5e5e6418.glb
+
+evo.glb  /  Lamborghini Huracan by Abhijeet Pitumbur
+https://sketchfab.com/3d-models/1567b09d831549b1bec31febb8988184
+https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-025/1567b09d831549b1bec31febb8988184.glb
+
+roma.glb  /  Original procedural styling study made for this demo.
+The car is an approximation based on the showroom illustration.

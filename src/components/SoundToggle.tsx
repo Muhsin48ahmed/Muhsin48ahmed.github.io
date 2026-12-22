@@ -11,7 +11,7 @@ export function SoundToggle() {
       aria-label={isOn ? 'Sound on' : 'Sound off'}
       title={isOn ? 'Sound on' : 'Sound off'}
       onClick={toggle}
-      className="grid size-9 shrink-0 place-items-center rounded-xl sm:size-10 border border-line bg-white/[0.04] text-slate-300 backdrop-blur-xl transition hover:text-white"
+      className="grid size-9 shrink-0 place-items-center rounded-xl sm:size-10 border border-line bg-black/[0.02] text-body backdrop-blur-xl transition hover:text-type"
     >
       <span aria-hidden="true" className="flex h-3.5 items-end gap-[3px]">
         {[0.5, 1, 0.7, 0.9].map((h, i) => (

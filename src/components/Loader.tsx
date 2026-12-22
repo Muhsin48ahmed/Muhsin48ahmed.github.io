@@ -43,15 +43,15 @@ export function Loader() {
         aria-valuenow={Math.round(progress)}
         className="w-64 text-center"
       >
-        <p className="font-display text-7xl font-bold text-white tabular-nums">{Math.round(progress)}</p>
-        <div className="mt-6 h-px w-full bg-white/10">
-          <div className="h-full bg-gradient-to-r from-neon-cyan to-neon-pink transition-[width] duration-300" style={{ width: `${progress}%` }} />
+        <p className="font-display text-7xl font-bold text-type tabular-nums">{Math.round(progress)}</p>
+        <div className="mt-6 h-px w-full bg-black/10">
+          <div className="h-full bg-gradient-to-r from-accent to-accent-light transition-[width] duration-300" style={{ width: `${progress}%` }} />
         </div>
-        <p className="mt-4 font-mono text-[10px] tracking-[0.3em] text-dim uppercase">initialising neural core</p>
+        <p className="mt-4 font-mono text-[10px] tracking-[0.3em] text-dim uppercase">Loading interactive work</p>
       </div>
       <a
         href="./?view=classic"
-        className="absolute bottom-10 font-mono text-[11px] tracking-[0.15em] text-dim uppercase underline-offset-4 hover:text-white hover:underline"
+        className="absolute bottom-10 font-mono text-[11px] tracking-[0.15em] text-dim uppercase underline-offset-4 hover:text-type hover:underline"
       >
         Skip to classic view →
       </a>

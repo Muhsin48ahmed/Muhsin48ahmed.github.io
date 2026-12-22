@@ -42,9 +42,16 @@ export interface Chart {
   height: number
 }
 
+export type Exhibit = 'onyx'|'aurelia'|'civic' | 'rides' | 'aero' | 'bakery' | 'strata' | 'health' | 'churn' | 'stream'
+
 export interface Project {
+  exhibit: Exhibit
   title: string
   category: string
+  /** Editorial artwork, separate from screenshots and data figures. */
+  cover?: string
+  /** A stable anchor for work highlighted on the homepage. */
+  featured?: string
   summary: string
   impact: string
   highlights: string[]

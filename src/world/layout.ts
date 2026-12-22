@@ -25,7 +25,7 @@ const SCREEN_RADIUS = 12
 const SCREEN_STEP = (SCREEN_WIDTH + SCREEN_GAP) / SCREEN_RADIUS
 /** How far behind the viewpoint the overview camera sits, so the outermost screens stay in frame. */
 const OVERVIEW_PULLBACK = 8
-const FOCUS_DISTANCE = 6
+const FOCUS_DISTANCE = 8.8
 
 export interface ScreenPlacement {
   position: Vec3

@@ -21,8 +21,8 @@ export function ZoneRail({ journeyCount }: { journeyCount: number }) {
                 className="group flex items-center justify-end gap-3"
               >
                 <span
-                  className={`font-mono text-[10px] tracking-[0.2em] uppercase transition ${
-                    isActive ? 'text-white' : 'text-dim opacity-0 group-hover:opacity-100'
+                  className={`font-semibold text-[10px] tracking-[0.2em] uppercase transition ${
+                    isActive ? 'text-type' : 'text-dim opacity-0 group-hover:opacity-100'
                   }`}
                 >
                   {String(i + 1).padStart(2, '0')} {section.label}
@@ -30,7 +30,7 @@ export function ZoneRail({ journeyCount }: { journeyCount: number }) {
                 <span
                   aria-hidden="true"
                   className={`block rounded-full transition-all duration-500 ${
-                    isActive ? 'h-6 w-1.5 bg-neon-cyan shadow-[0_0_12px] shadow-neon-cyan' : 'size-1.5 bg-slate-600 group-hover:bg-slate-400'
+                    isActive ? 'h-6 w-1.5 bg-accent shadow-[0_0_12px] shadow-accent' : 'size-1.5 bg-slate-600 group-hover:bg-slate-400'
                   }`}
                 />
               </a>

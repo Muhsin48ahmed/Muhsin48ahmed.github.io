@@ -24,10 +24,17 @@ test.describe('classic view', () => {
     await expect(page.locator('#projects').getByRole('article')).toHaveCount(portfolio.projects.length)
   })
 
-  test('highlights the section being read and switches back to 3D', async ({ page }) => {
+  test('highlights the section being read and switches back to 3D', async ({ page, isMobile }) => {
     await page.goto('/?view=classic')
-    await page.getByRole('banner').getByRole('link', { name: 'Contact' }).click()
-    await expect(page.getByRole('banner').getByRole('link', { name: 'Contact' })).toHaveAttribute('aria-current', 'location')
+    if (isMobile) await page.getByRole('button', { name: 'Menu', exact: true }).click()
+    await page
+      .getByRole('banner')
+      .getByRole('link', { name: isMobile ? 'Contact' : 'Get in touch' })
+      .click()
+    if (isMobile) await page.getByRole('button', { name: 'Menu', exact: true }).click()
+    await expect(
+      page.getByRole('banner').getByRole('link', { name: isMobile ? 'Contact' : 'Get in touch' }),
+    ).toHaveAttribute('aria-current', 'location')
 
     await page.getByRole('banner').getByRole('link', { name: '3D view' }).click()
     await expect(page).toHaveURL(/\/$/)

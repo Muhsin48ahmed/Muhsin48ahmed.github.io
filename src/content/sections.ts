@@ -1,10 +1,10 @@
 /** Page sections in scroll order; the 3D camera flies to one zone per section. */
 export const SECTIONS = [
-  { id: 'hero', label: 'Home', caption: 'zone 01 — neural core' },
-  { id: 'about', label: 'About', caption: 'zone 02 — skill field · drag the orbs' },
-  { id: 'journey', label: 'Journey', caption: 'zone 03 — data city · career timeline' },
-  { id: 'projects', label: 'Projects', caption: 'zone 04 — holo deck · click a screen' },
-  { id: 'contact', label: 'Contact', caption: 'zone 05 — the portal' },
+  { id: 'hero', label: 'Home', caption: 'zone 01 — Introduction' },
+  { id: 'projects', label: 'Projects', caption: 'zone 02 — Project index' },
+  { id: 'about', label: 'About', caption: 'zone 03 — Skills & background' },
+  { id: 'journey', label: 'Journey', caption: 'zone 04 — Experience & education' },
+  { id: 'contact', label: 'Contact', caption: 'zone 05 — Contact' },
 ] as const
 
 export type SectionId = (typeof SECTIONS)[number]['id']

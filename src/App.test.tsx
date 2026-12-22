@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import App from './App'
 import { portfolio } from './content/portfolio'
 import { SECTIONS, cameraStopIds } from './content/sections'
@@ -16,6 +16,7 @@ describe('App', () => {
   test('renders every section in order', () => {
     const { container } = render(<App />)
     const ids = Array.from(container.querySelectorAll('main > section')).map((s) => s.id)
+    expect(container.querySelector('[data-cursor]')).toBeNull()
     expect(ids).toEqual(SECTIONS.map((s) => s.id))
   })
 
@@ -24,9 +25,12 @@ describe('App', () => {
     cameraStopIds(portfolio.journey.length).forEach((id) => expect(document.getElementById(id)).not.toBeNull())
   })
 
-  test('mounts the 3D world', async () => {
+  test('keeps the hero accessible on scroll without the legacy fullscreen world', async () => {
     render(<App />)
-    expect(await screen.findByTestId('world')).toBeInTheDocument()
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('world')).not.toBeInTheDocument()
+    fireEvent.scroll(window)
+    expect(screen.getByRole('button', { name: /Orbit/ })).toHaveAttribute('aria-pressed', 'true')
   })
 })
 

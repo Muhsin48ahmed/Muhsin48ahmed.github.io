@@ -1,29 +1,30 @@
 import { Fragment } from 'react'
-import { SECTIONS, captionFor, type SectionId } from '../content/sections'
-import { getViewMode } from '../content/viewMode'
-
-export function SectionHeader({ id, title }: { id: SectionId; title: string }) {
-  const number = String(SECTIONS.findIndex((s) => s.id === id) + 1).padStart(2, '0')
+const captions = {
+  projects: 'Project collection',
+  about: 'Skills & background',
+  journey: 'Experience & education',
+  honours: 'Honours',
+}
+export function SectionHeader({ id, title }: { id: keyof typeof captions; title: string }) {
+  const words = title.split(' ')
   return (
-    <header data-reveal className="mb-10">
-      <p className="eyebrow">
-        {number}{' '}
-        <span className="text-dim">
-          — {getViewMode() === 'classic' ? SECTIONS.find((s) => s.id === id)!.label : captionFor(id).replace(/^zone \d+ — /, '')}
-        </span>
-      </p>
-      <h2 id={`${id}-title`} className="mt-3 font-display text-4xl font-bold tracking-tight text-white sm:text-6xl">
-        {title.split(' ').map((word, i) => (
-          <Fragment key={i}>
+    <div data-reveal className="section-heading">
+      <div className="kicker" data-id={'0' + (Object.keys(captions).indexOf(id) + 1)}>
+        {captions[id]}
+      </div>
+      <span className="chapter-mark" aria-hidden="true">
+        {String(Object.keys(captions).indexOf(id) + 1).padStart(2, '0')}
+      </span>
+      <h2 id={id + '-title'}>
+        {words.map((word, i) => (
+          <Fragment key={word}>
             {i > 0 && ' '}
-            <span className="inline-block overflow-hidden pb-[0.08em] align-bottom">
-              <span className="word" style={{ '--i': i } as React.CSSProperties}>
-                {word}
-              </span>
+            <span className="word" style={{ '--i': i } as React.CSSProperties}>
+              {word}
             </span>
           </Fragment>
         ))}
       </h2>
-    </header>
+    </div>
   )
 }

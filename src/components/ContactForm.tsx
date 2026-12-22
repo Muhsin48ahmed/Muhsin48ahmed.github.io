@@ -1,17 +1,25 @@
+import { PaperPlaneTiltIcon } from '@phosphor-icons/react/dist/csr/PaperPlaneTilt'
 import { useId, useState, type FormEvent } from 'react'
-import { buildMailto, submitContact, validateContact, type ContactErrors, type ContactFields } from './contactFormLogic'
+import {
+  buildMailto,
+  submitContact,
+  validateContact,
+  type ContactErrors,
+  type ContactFields,
+} from './contactFormLogic'
 
 type Status = 'idle' | 'sending' | 'sent' | 'error'
 
 const EMPTY: ContactFields = { name: '', email: '', message: '' }
 
 interface ContactFormProps {
+  onSent?: () => void
   to: string
   /** Formspree form ID; when empty the form opens an email draft instead. */
   formId: string
 }
 
-export function ContactForm({ to, formId }: ContactFormProps) {
+export function ContactForm({ to, formId, onSent }: ContactFormProps) {
   const id = useId()
   const [fields, setFields] = useState(EMPTY)
   const [errors, setErrors] = useState<ContactErrors>({})
@@ -34,6 +42,7 @@ export function ContactForm({ to, formId }: ContactFormProps) {
     try {
       await submitContact(formId, fields)
       setStatus('sent')
+      onSent?.()
       setFields(EMPTY)
     } catch (error) {
       setFailure(error instanceof Error ? error.message : 'Something went wrong.')
@@ -43,8 +52,8 @@ export function ContactForm({ to, formId }: ContactFormProps) {
 
   if (status === 'sent') {
     return (
-      <p className="panel p-6 text-slate-300">
-        <span className="font-display text-xl font-bold text-white">Thanks — message received.</span>
+      <p className="panel p-6 text-body">
+        <span className="font-display text-xl font-bold text-type">Thanks — message received.</span>
         <br />
         I’ll get back to you at the address you gave.
       </p>
@@ -53,45 +62,74 @@ export function ContactForm({ to, formId }: ContactFormProps) {
 
   const field = (key: keyof ContactFields, label: string, input: React.ReactNode) => (
     <div>
-      <label htmlFor={`${id}-${key}`} className="mb-1 block text-xs text-slate-400">
+      <label htmlFor={`${id}-${key}`} className="mb-2 block text-sm font-medium text-body">
         {label}
       </label>
       {input}
       {errors[key] && (
-        <p role="alert" className="mt-1 text-xs text-neon-pink">
+        <p role="alert" className="mt-1 text-xs text-rose">
           {errors[key]}
         </p>
       )}
     </div>
   )
   const inputClass =
-    'w-full rounded-xl border border-line bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-dim focus:border-neon-cyan focus:outline-none'
+    'w-full border-b border-line bg-transparent px-0 py-3 text-sm text-type placeholder:text-dim focus:border-accent-light focus:outline-none'
 
   return (
-    <form onSubmit={onSubmit} noValidate className="panel space-y-4 p-6">
+    <form onSubmit={onSubmit} noValidate className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2">
-        {field('name', 'Name', <input id={`${id}-name`} value={fields.name} onChange={update('name')} className={inputClass} autoComplete="name" />)}
+        {field(
+          'name',
+          'Name',
+          <input
+            id={`${id}-name`}
+            value={fields.name}
+            onChange={update('name')}
+            className={inputClass}
+            autoComplete="name"
+          />,
+        )}
         {field(
           'email',
           'Email',
-          <input id={`${id}-email`} type="email" value={fields.email} onChange={update('email')} className={inputClass} autoComplete="email" />,
+          <input
+            id={`${id}-email`}
+            type="email"
+            value={fields.email}
+            onChange={update('email')}
+            className={inputClass}
+            autoComplete="email"
+          />,
         )}
       </div>
       {field(
         'message',
         'Message',
-        <textarea id={`${id}-message`} rows={4} value={fields.message} onChange={update('message')} className={inputClass} />,
+        <textarea
+          id={`${id}-message`}
+          rows={4}
+          value={fields.message}
+          onChange={update('message')}
+          className={inputClass}
+        />,
       )}
       {status === 'error' && (
-        <p role="alert" className="text-xs text-neon-pink">
+        <p role="alert" className="text-xs text-rose">
           {failure}
         </p>
       )}
       <div className="flex flex-wrap items-center gap-4">
-        <button type="submit" data-magnetic disabled={status === 'sending'} className="btn bg-white text-ink hover:bg-neon-cyan disabled:opacity-60">
-          {status === 'sending' ? 'Sending…' : formId ? 'Send message' : 'Send via email app'}
+        <button
+          type="submit"
+          data-magnetic
+          disabled={status === 'sending'}
+          className="action-button primary disabled:opacity-60"
+        >
+          {status === 'sending' ? 'Sending…' : formId ? 'Send message' : 'Send via email app'}{' '}
+          <PaperPlaneTiltIcon size={18} />
         </button>
-        {!formId && <span className="font-mono text-[11px] text-dim">opens your email app with the message filled in</span>}
+        {!formId && <span className="text-xs text-dim">Opens a draft in your email app.</span>}
       </div>
     </form>
   )

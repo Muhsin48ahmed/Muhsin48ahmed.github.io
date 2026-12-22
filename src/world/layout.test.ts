@@ -112,6 +112,6 @@ describe('cameraKeyframes', () => {
 
   test('covers every page section', () => {
     expect(cameraStopIds(2)).toEqual(['hero', 'about', 'journey-0', 'journey-1', 'projects', 'contact'])
-    expect(SECTIONS.map((s) => s.id)).toEqual(['hero', 'about', 'journey', 'projects', 'contact'])
+    expect(SECTIONS.map((s) => s.id)).toEqual(['hero', 'projects', 'about', 'journey', 'contact'])
   })
 })

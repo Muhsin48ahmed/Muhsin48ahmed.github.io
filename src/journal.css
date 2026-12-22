@@ -1,0 +1,309 @@
+.skip-work {
+  position: fixed;
+  left: 18px;
+  top: 12px;
+  z-index: 1000;
+  transform: translateY(-170%);
+  padding: 12px 19px;
+  background: #102e27;
+  color: #fff8ed;
+  border-radius: 6px;
+}
+.skip-work:focus {
+  transform: none;
+}
+.opening[data-ready='false'] {
+  animation: none;
+}
+.opening[data-ready='true'] {
+  animation: leave-studio 0.58s cubic-bezier(0.64, 0, 0.25, 1) 0.28s both;
+}
+.opening .load-track {
+  position: absolute;
+  top: 67%;
+  text-align: center;
+  font: var(--annotation);
+  letter-spacing: 0.08em;
+}
+.load-track progress {
+  display: block;
+  margin: 0 auto 15px;
+  accent-color: #276450;
+  height: 4px;
+  width: 100%;
+}
+@keyframes leave-studio {
+  to {
+    clip-path: inset(0 0 100% round 0 0 22% 22%);
+    opacity: 0;
+  }
+}
+.journal {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 7vw;
+  align-items: start;
+  border-block: 1px solid var(--hairline);
+  padding: clamp(36px, 5vw, 90px) 0;
+  margin: 6vw auto 0;
+  scroll-margin-top: 90px;
+  max-width: 1450px;
+}
+.journal small,
+.journal nav,
+.journal ol,
+.event-log small,
+.key-help {
+  font: var(--annotation);
+}
+.journal small {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.journal h3,
+.journal h4 {
+  font:
+    normal clamp(32px, 3.45vw, 60px)/1.04 'Times New Roman',
+    serif;
+  letter-spacing: -0.048em;
+  text-wrap: balance;
+}
+.journal h3 {
+  font-size: clamp(44px, 5vw, 94px);
+  margin: 0.24em 0 0.48em;
+}
+.journal i,
+.journal nav button[aria-pressed='true'] {
+  color: var(--color-accent);
+}
+.journal nav {
+  display: grid;
+}
+.journal nav button {
+  padding: 15px 0;
+  border-top: 1px solid var(--hairline);
+  text-align: left;
+}
+.journal nav button[aria-pressed='true']::after {
+  content: '↗';
+  float: right;
+}
+.journal p {
+  font: 400 clamp(16px, 1.2vw, 20px)/1.65 var(--font-sans);
+  max-width: 66ch;
+  margin: 1em 0;
+  text-wrap: pretty;
+}
+.journal :is(summary, article button),
+.event-log summary,
+.step-next,
+.role-pdf {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.journal ol {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 22px 0;
+  padding: 18px 0;
+  border-block: 1px solid var(--hairline);
+}
+.journal li:not(:last-child)::after {
+  content: ' →';
+  padding-left: 8px;
+}
+.event-log {
+  margin: 18px 0;
+}
+.event-log select {
+  background: var(--color-ink);
+  color: var(--color-type);
+  padding: 8px;
+  border-radius: 6px;
+  margin: 12px;
+}
+.event-log li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: space-between;
+  padding: 11px 0;
+  border-top: 1px solid var(--hairline);
+  overflow-wrap: anywhere;
+}
+.event-log a:hover {
+  text-decoration: underline;
+}
+.guide .role-brief .pitch {
+  line-height: 1.55;
+  margin: 14px 0;
+}
+.role-pdf {
+  padding-block: 10px;
+  margin-bottom: 14px;
+}
+.key-help {
+  display: block;
+  padding: 12px 0;
+  letter-spacing: 0;
+}
+.director {
+  position: absolute;
+  top: 84px;
+  right: 4%;
+  z-index: 5;
+  color: #fff9e8;
+  font: 14px var(--font-sans);
+}
+.director > button,
+.director nav {
+  display: block;
+  margin-left: auto;
+  background: #092521ee;
+  border: 1px solid #f6e4b95e;
+  border-radius: 24px;
+  padding: 11px 17px;
+}
+.director nav {
+  max-height: calc(100dvh - 245px);
+  overflow-y: auto;
+  border-radius: 16px;
+  width: min(82vw, 330px);
+  padding: 10px;
+  margin-top: 6px;
+  box-shadow: 0 16px 36px #0004;
+}
+.director nav button {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  min-height: 42px;
+  border-radius: 7px;
+}
+.director nav button[aria-current='step'] {
+  color: #ffdd92;
+  background: #ffffff12;
+}
+.director small {
+  font: var(--annotation);
+}
+.cinema .process ol {
+  display: flex;
+  margin: 24px 0 16px;
+  gap: 6px;
+}
+.cinema .process li {
+  flex: 1;
+  list-style: none;
+  padding: 0;
+  border: 0;
+}
+.cinema .process li button {
+  display: block;
+  width: 100%;
+  border-top: 2px solid var(--hairline);
+  padding: 14px 0;
+  font-size: clamp(12px, 1vw, 16px);
+}
+.cinema .process li button[aria-pressed='true'] {
+  border-color: var(--edition);
+  font-weight: 700;
+}
+.milestone-story {
+  min-height: 150px;
+  line-height: 1.55;
+}
+.milestone-story small {
+  display: block;
+  font: var(--annotation);
+  margin: 16px 0;
+}
+:is(.director, .process, .journal, .event-log, .guide, .cinema) :is(button, a, summary, select):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journal article,
+  .milestone-story,
+  .pitch,
+  .director nav {
+    animation: note-lift 0.5s cubic-bezier(0.15, 0.8, 0.23, 1) both;
+  }
+  .journal h4,
+  .process h3,
+  .book article h2 {
+    animation: print-line 0.73s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  }
+  @keyframes note-lift {
+    from {
+      transform: translateY(9px);
+      opacity: 0.25;
+    }
+  }
+  @keyframes print-line {
+    from {
+      clip-path: inset(-5% 0 93%);
+      letter-spacing: -0.025em;
+      transform: translateY(10px);
+    }
+    to {
+      clip-path: inset(-12%);
+    }
+  }
+  @supports (animation-timeline: view()) {
+    .exhibition .projectTitle {
+      animation: project-type linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+    @keyframes project-type {
+      from {
+        clip-path: inset(-15% 0 76%);
+        opacity: 0.6;
+      }
+      to {
+        clip-path: inset(-15%);
+        opacity: 1;
+      }
+    }
+  }
+}
+@media (max-width: 850px) {
+  .journal {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    margin-top: 52px;
+  }
+  .journal nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .journal nav button {
+    padding: 9px 10px;
+    border: 1px solid var(--hairline);
+    border-radius: 18px;
+  }
+  .journal nav button[aria-pressed='true'] {
+    background: var(--color-type);
+    color: var(--color-ink);
+  }
+  .journal nav button[aria-pressed='true']::after {
+    content: none;
+  }
+  .director {
+    top: 75px;
+  }
+  .cinema .process ol {
+    flex-direction: column;
+  }
+  .cinema .process li button {
+    text-align: left;
+    font-size: 15px;
+  }
+}

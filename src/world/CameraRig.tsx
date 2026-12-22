@@ -62,7 +62,17 @@ export function CameraRig({ progress, keyframes, focusPoses, isReducedMotion }: 
     framing.current = MathUtils.damp(framing.current, target.framing ?? 1, lambda, dt)
 
     const shift = framingShift(state.size.width / state.size.height)
-    const parallax = isReducedMotion ? 0 : 1
+    // Phone detail sheets occupy the lower portion. Place the preview above them.
+    if (focusPose && state.size.width < 768) {
+      shift.x = 0
+      shift.y = -.39
+      shift.zoom = 1.5
+    } else if (focusPose) {
+      shift.x = -.19 * state.size.width / state.size.height
+      shift.y = 0
+      shift.zoom = Math.max(1, 1.58 * state.size.height / state.size.width)
+    }
+    const parallax = isReducedMotion || focusPose ? 0 : 1
     const { forward, right, up, look } = scratch
     // Back off along the line of sight on narrow screens.
     look.subVectors(eye.current, focus.current).multiplyScalar(shift.zoom).add(focus.current)

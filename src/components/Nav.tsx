@@ -1,54 +1,142 @@
+import { useLayoutEffect, useRef, useState } from 'react'
+import { ListIcon } from '@phosphor-icons/react/dist/csr/List'
+import { XIcon } from '@phosphor-icons/react/dist/csr/X'
+import { GlobeIcon } from '@phosphor-icons/react/dist/csr/Globe'
+import { portfolio } from '../content/portfolio'
+import { ArrowUpRightIcon } from '@phosphor-icons/react/dist/csr/ArrowUpRight'
 import { SECTIONS, sectionForStop } from '../content/sections'
 import { getViewMode } from '../content/viewMode'
 import { useWorld } from '../world/store'
+import { Guide } from './Guide'
+import { ThemeSwitch } from './Lighting'
 import { SoundToggle } from './SoundToggle'
 import { ViewSwitch } from './ViewSwitch'
 
-const initials = (name: string) =>
-  name
+export function Nav({ name, journeyCount }: { name: string; journeyCount: number }) {
+  const active = useWorld((s) => sectionForStop(s.activeStop, journeyCount))
+  const links = useRef<HTMLUListElement>(null)
+  const [open, setOpen] = useState(false)
+  const toggle = useRef<HTMLButtonElement>(null)
+  const projectOpen = useWorld((s) => s.focusedProject !== null)
+  useLayoutEffect(() => {
+    const list = links.current
+    if (!list || getViewMode() === 'classic') return
+    function magnet(link: HTMLElement | null, offset = 0) {
+      if (!link?.offsetWidth) link = null
+      list!.style.setProperty('--indicator', (link ? link.offsetLeft + offset - 12 : 0) + 'px')
+      list!.style.setProperty('--span', (link ? link.offsetWidth + 24 : 0) + 'px')
+    }
+    const home = () => magnet(list.querySelector('a[aria-current]'))
+    const move = (event: PointerEvent) => {
+      const link = (event.target as Element).closest('a')
+      if (!link) return home()
+      const b = link.getBoundingClientRect()
+      magnet(link, (event.clientX - b.left - b.width / 2) * 0.16)
+    }
+    home()
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(home)
+    observer?.observe(list)
+    list.addEventListener('pointermove', move)
+    list.addEventListener('pointerleave', home)
+    return () => {
+      observer?.disconnect()
+      list.removeEventListener('pointermove', move)
+      list.removeEventListener('pointerleave', home)
+    }
+  }, [active])
+  const initials = name
     .split(/\s+/)
     .map((part) => part[0])
     .join('')
     .slice(0, 2)
     .toUpperCase()
 
-export function Nav({ name, journeyCount }: { name: string; journeyCount: number }) {
-  const active = useWorld((s) => sectionForStop(s.activeStop, journeyCount))
-
   return (
-    <header className="fixed inset-x-0 top-0 z-30">
-      <div className="scroll-progress h-px bg-gradient-to-r from-neon-cyan via-neon-violet to-neon-pink" />
-      <nav className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-10 sm:py-4">
-        <a
-          href="#hero"
-          className="grid size-9 shrink-0 place-items-center rounded-xl border border-line bg-white/[0.04] font-display text-sm font-bold text-white backdrop-blur-xl sm:size-10"
-        >
-          {initials(name)}
-          <span className="sr-only"> — {name}, back to top</span>
-        </a>
-        <ul className="flex min-w-0 items-center overflow-x-auto rounded-full border border-line bg-white/[0.04] p-1 text-[11px] backdrop-blur-xl [scrollbar-width:none] sm:text-sm">
-          {SECTIONS.slice(1).map((section) => {
-            const isActive = section.id === active
-            return (
-              <li key={section.id}>
-                <a
-                  href={`#${section.id}`}
-                  aria-current={isActive ? 'location' : undefined}
-                  className={`block rounded-full px-2.5 py-1.5 whitespace-nowrap transition sm:px-4 ${
-                    isActive ? 'bg-white/10 text-white' : 'text-slate-400 hover:bg-white/10 hover:text-white'
-                  }`}
-                >
-                  {section.label}
-                </a>
-              </li>
-            )
-          })}
-        </ul>
-        {getViewMode() === 'classic' ? (
-          <ViewSwitch className="shrink-0 rounded-xl border border-line bg-white/[0.04] px-3 py-2 font-mono text-[11px] whitespace-nowrap text-white backdrop-blur-xl transition hover:border-neon-cyan sm:text-xs" />
-        ) : (
-          <SoundToggle />
+    <header className="site-header" inert={projectOpen} data-home={active === 'hero'}>
+      <nav
+        aria-label="Main"
+        onPointerMove={(e) => {
+          if (e.pointerType === 'mouse') {
+            const box = e.currentTarget.getBoundingClientRect()
+            e.currentTarget.style.setProperty('--glint', ((e.clientX - box.left) / box.width) * 100 + '%')
+          }
+        }}
+        onPointerLeave={(e) => e.currentTarget.style.removeProperty('--glint')}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && open) {
+            setOpen(false)
+            toggle.current?.focus()
+          }
+        }}
+      >
+        {getViewMode() !== 'classic' && (
+          <svg aria-hidden="true" className="glass-map" width="0" height="0">
+            <filter id="liquid-glass" colorInterpolationFilters="sRGB">
+              <feTurbulence type="fractalNoise" baseFrequency=".009 .05" numOctaves="1" result="ripples" />
+              <feDisplacementMap
+                in="SourceGraphic"
+                in2="ripples"
+                scale="6"
+                xChannelSelector="R"
+                yChannelSelector="G"
+              />
+            </filter>
+          </svg>
         )}
+        <a className="hero-brand" href="#hero" onClick={() => setOpen(false)}>
+          <GlobeIcon size={22} aria-hidden="true" />
+          <span className="sr-only">
+            {initials} — {name}, back to top
+          </span>
+          {portfolio.profile.location}
+        </a>
+        <button
+          ref={toggle}
+          className="menu-toggle"
+          aria-label="Menu"
+          aria-expanded={open}
+          aria-controls="main-links"
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <XIcon size={28} /> : <ListIcon size={28} />}
+        </button>
+        <ul ref={links} id="main-links" data-open={open}>
+          {SECTIONS.map(({ id, label }) => (
+            <li key={id}>
+              <a
+                href={`#${id}`}
+                aria-current={active === id ? 'location' : undefined}
+                onClick={() => setOpen(false)}
+                aria-label={label}
+              >
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div className="nav-actions">
+          {getViewMode() === 'classic' ? (
+            <ViewSwitch />
+          ) : (
+            <>
+              <Guide />
+              <ThemeSwitch />
+              <SoundToggle />
+            </>
+          )}
+          <a
+            href="#contact"
+            className="talk"
+            aria-current={active === 'contact' ? 'location' : undefined}
+            onClick={() => setOpen(false)}
+          >
+            Get in touch <ArrowUpRightIcon size={18} />
+          </a>
+        </div>
+        {getViewMode() !== 'classic' && <span className="reading" aria-hidden="true" />}
       </nav>
     </header>
   )

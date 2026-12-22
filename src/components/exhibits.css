@@ -1,0 +1,218 @@
+.gallery .exhibition {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(24px, 4vw, 64px);
+}
+.exhibition > li {
+  --surface: #e3d5bd;
+  --light: #fff1d9;
+  --text: #392e23;
+  --tone: #673d1d;
+  position: relative;
+  scroll-margin-top: 90px;
+}
+.exhibition [data-exhibit='rides'] {
+  --surface: #101f2d;
+  --light: #365369;
+  --text: #f5f5eb;
+  --tone: #ffd477;
+}
+.exhibition [data-exhibit='aero'] {
+  --surface: #270f13;
+  --light: #a5472d;
+  --text: #ffede4;
+  --tone: #ffb489;
+}
+.exhibition [data-exhibit='bakery'] {
+  --surface: #e9b991;
+  --light: #ffe9c7;
+  --text: #451f12;
+  --tone: #653019;
+}
+.exhibition [data-exhibit='strata'] {
+  --surface: #dce691;
+  --light: #f9ffca;
+  --text: #202e0c;
+  --tone: #465521;
+}
+.exhibition [data-exhibit='health'] {
+  --surface: #063e39;
+  --light: #197965;
+  --text: #f2ffed;
+  --tone: #abf2d7;
+}
+.exhibition [data-exhibit='churn'] {
+  --surface: #d6dddf;
+  --light: #f7fafa;
+  --text: #1d282d;
+  --tone: #414f53;
+}
+.exhibition [data-exhibit='stream'] {
+  --surface: #210910;
+  --light: #781628;
+  --text: #fff4e6;
+  --tone: #ffab93;
+}
+.exhibition .card {
+  --travel: 0;
+  --mx: 0;
+  --my: 0;
+  color: var(--text);
+  background: radial-gradient(ellipse 53% 90% at 75% 44%, var(--light), transparent), var(--surface);
+  min-height: clamp(480px, 46vw, 82svh);
+  padding: clamp(34px, 5.2vw, 100px);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+.exhibition .card > span:not(.exhibit-art, .case-action) {
+  width: 44%;
+  position: relative;
+}
+.exhibition .category {
+  color: var(--tone);
+  margin: 0 0 clamp(25px, 3vw, 56px);
+  line-height: 1.6;
+}
+.exhibition .projectTitle {
+  font:
+    normal clamp(46px, 5vw, 98px)/0.98 'Times New Roman',
+    serif;
+  letter-spacing: -0.058em;
+  text-wrap: balance;
+}
+.exhibition .impact {
+  font-size: clamp(14px, 1.15vw, 21px);
+  line-height: 1.5;
+  letter-spacing: -0.015em;
+  margin: 1.6em 0 3em;
+}
+.exhibition .card .case-action {
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid;
+  font-size: 15px;
+}
+.case-action svg {
+  transition: transform 0.35s;
+}
+.card:is(:hover, :focus-visible) .case-action svg {
+  transform: translate(3px, -3px);
+}
+.exhibit-art {
+  position: absolute;
+  inset: 0 0 0 44%;
+  perspective: 1200px;
+  pointer-events: none;
+}
+.exhibit-art canvas,
+.poster {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  opacity: 0;
+}
+.exhibit-art canvas {
+  cursor: inherit;
+  transition: opacity 0.45s;
+}
+.exhibit-art::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 38% 6% at 50% 84%, #120f0938, transparent);
+}
+.poster {
+  opacity: 1;
+  object-fit: cover;
+  mask-image: linear-gradient(to right, transparent, #000 28%);
+  transition: opacity 0.4s;
+}
+.exhibit-art[data-ready] .poster {
+  opacity: 0;
+}
+.exhibit-art[data-ready] canvas {
+  opacity: 1;
+}
+.screens {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateY(calc(-14deg + 22deg * var(--travel) + var(--mx) * 6deg))
+    rotateX(calc(7deg + var(--my) * -6deg));
+}
+.screens img {
+  position: absolute;
+  top: 32%;
+  left: 6%;
+  width: 75%;
+  border-radius: 10px;
+  border: 3px solid #312727;
+  box-shadow:
+    1px 3px 0 #121314,
+    0 26px 50px -16px #10090985;
+  transform: translate3d(0, calc(8% * var(--travel)), 36px) rotateZ(-4deg);
+}
+.screens img + img {
+  top: 12%;
+  left: 19%;
+  transform: translate3d(0, calc(-26% * var(--travel)), -66px) rotateZ(6deg);
+}
+[data-exhibit='bakery'] .screens {
+  transform: rotateY(calc(18deg - 24deg * var(--travel) + var(--mx) * 6deg))
+    rotateX(calc(15deg - var(--my) * 6deg));
+}
+[data-exhibit='bakery'] .screens img {
+  border-color: #fff7e6;
+  box-shadow:
+    0 3px 0 #ddbc92,
+    0 25px 45px -15px #67341275;
+}
+[data-exhibit='bakery'] .screens img:first-child {
+  transform: translate3d(4%, calc(4% + var(--travel) * 22%), 40px) rotateZ(7deg);
+}
+[data-exhibit='bakery'] .screens img + img {
+  transform: translate3d(-9%, calc(-24% * var(--travel)), -50px) rotateZ(-12deg);
+}
+@media (max-width: 800px) {
+  .exhibition .card {
+    padding: 30px 7%;
+    min-height: 0;
+    background: radial-gradient(ellipse 74% 51% at 50% 25%, var(--light), transparent), var(--surface);
+  }
+  .exhibition .card > span:not(.exhibit-art, .case-action) {
+    width: 100%;
+  }
+  .exhibit-art {
+    position: relative;
+    inset: auto;
+    width: 116%;
+    margin: -22px -8% 10px;
+    aspect-ratio: 1.2;
+  }
+  .exhibition .category {
+    margin-bottom: 15px;
+    font-size: 10px;
+  }
+  .exhibition .projectTitle {
+    font-size: clamp(36px, 9.5vw, 62px);
+  }
+  .exhibition .impact {
+    margin: 16px 0 24px;
+  }
+  .poster {
+    mask-image: linear-gradient(to top, transparent, #000 28%);
+  }
+  .screens img {
+    width: 70%;
+    left: 10%;
+  }
+}

@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { portfolio } from '../content/portfolio'
 import { SECTIONS, journeyStopId } from '../content/sections'
 import { useWorld } from '../world/store'
-import { About } from './About'
+import { About, Recognition } from './About'
 import { Contact } from './Contact'
 import { Hero } from './Hero'
 import { Journey } from './Journey'
@@ -14,31 +14,65 @@ const initial = useWorld.getState()
 afterEach(() => useWorld.setState(initial, true))
 
 describe('Hero', () => {
-  test('shows the name as the page heading with role and stats', () => {
-    render(<Hero profile={portfolio.profile} stats={portfolio.stats} />)
+  test('shows the name and role', () => {
+    render(<Hero profile={portfolio.profile} />)
     expect(screen.getByRole('heading', { level: 1 })).toHaveAccessibleName(portfolio.profile.name)
     expect(screen.getByText(portfolio.profile.role)).toBeInTheDocument()
-    portfolio.stats.forEach((s) => expect(screen.getByText(s.label)).toBeInTheDocument())
   })
 
   test('keeps the final stat values for screen readers while the numbers count up', () => {
-    const { container } = render(<Hero profile={portfolio.profile} stats={portfolio.stats} />)
+    const { container } = render(
+      <About profile={portfolio.profile} skillGroups={portfolio.skillGroups} stats={portfolio.stats} />,
+    )
     const spoken = [...container.querySelectorAll('dd .sr-only')].map((el) => el.textContent)
     expect(spoken).toEqual(portfolio.stats.map((s) => s.value))
   })
 
-  test('links into the world and to contact', () => {
-    render(<Hero profile={portfolio.profile} stats={portfolio.stats} />)
-    expect(screen.getByRole('link', { name: /explore/i })).toHaveAttribute('href', '#about')
-    expect(screen.getByRole('link', { name: /get in touch/i })).toHaveAttribute('href', '#contact')
+  test('links directly to projects and offers the public CV as a download', () => {
+    render(<Hero profile={portfolio.profile} />)
+    expect(screen.getByRole('link', { name: /explore work/i })).toHaveAttribute('href', '#projects')
+    const cv = screen.getByRole('link', { name: /download cv/i })
+    expect(cv).toHaveAttribute('href', portfolio.profile.resumeUrl)
+    expect(cv).toHaveAttribute('download', 'Muhsin-Ahmed-CV.pdf')
+  })
+
+  test('switches sculpture forms and pauses motion', () => {
+    render(<Hero profile={portfolio.profile} />)
+    for (const name of ['Wave', 'Helix', 'Orbit']) {
+      const button = screen.getByRole('button', { name: new RegExp(name) })
+      fireEvent.click(button)
+      expect(button).toHaveAttribute('aria-pressed', 'true')
+    }
+    fireEvent.click(screen.getByText('Pause'))
+    expect(screen.getByText('Play')).toBeInTheDocument()
+  })
+  test('links availability to contact', () => {
+    render(<Hero profile={portfolio.profile} />)
+    expect(screen.getByText('Available for work')).toHaveAttribute('href', '#contact')
   })
 })
 
 describe('About', () => {
+  test('switches perspectives and connects skills to the right case study', () => {
+    render(<About profile={portfolio.profile} skillGroups={portfolio.skillGroups} stats={portfolio.stats} />)
+    const picker = within(screen.getByRole('group', { name: 'About me perspectives' }))
+    fireEvent.click(picker.getByText('Full-stack'))
+    fireEvent.click(screen.getByRole('button', { name: /Go · Open E-Government/ }))
+    expect(portfolio.projects[useWorld.getState().focusedProject!]?.exhibit).toBe('civic')
+    fireEvent.click(picker.getByText('Data science'))
+    fireEvent.click(screen.getByRole('button', { name: /GeoPandas · Open Nairobi/ }))
+    expect(portfolio.projects[useWorld.getState().focusedProject!]?.exhibit).toBe('rides')
+    fireEvent.click(screen.getByText('Beyond the code'))
+    expect(screen.getByText(/gym and put in/)).toBeInTheDocument()
+    fireEvent.click(screen.getByText('What’s next'))
+    expect(screen.getByRole('link', { name: /Get in touch/ })).toHaveAttribute('href', '#contact')
+  })
+
   test('renders the bio, every skill, awards and languages', () => {
-    render(<About profile={portfolio.profile} skillGroups={portfolio.skillGroups} awards={portfolio.awards} />)
+    render(<About profile={portfolio.profile} skillGroups={portfolio.skillGroups} stats={portfolio.stats} />)
     expect(screen.getByText(portfolio.profile.bio[0]!)).toBeInTheDocument()
     portfolio.skillGroups.flatMap((g) => g.skills).forEach((s) => expect(screen.getByText(s)).toBeInTheDocument())
+    render(<Recognition awards={portfolio.awards} />)
     portfolio.awards.forEach((a) => expect(screen.getByText(a.title)).toBeInTheDocument())
     expect(screen.getByText(portfolio.profile.languages.join(' · '))).toBeInTheDocument()
   })
@@ -46,7 +80,7 @@ describe('About', () => {
 
 describe('SectionHeader', () => {
   test('splits the title into words that rise in one after another', () => {
-    render(<About profile={portfolio.profile} skillGroups={portfolio.skillGroups} awards={portfolio.awards} />)
+    render(<About profile={portfolio.profile} skillGroups={portfolio.skillGroups} stats={portfolio.stats} />)
     const heading = screen.getByRole('heading', { level: 2, name: 'About me' })
     const words = heading.querySelectorAll<HTMLElement>('.word')
     expect([...words].map((w) => w.textContent)).toEqual(['About', 'me'])
@@ -55,32 +89,36 @@ describe('SectionHeader', () => {
 })
 
 describe('Journey', () => {
-  test('renders one camera stop per milestone with its details', () => {
+  test('pairs each milestone with a checkpoint', () => {
     const { container } = render(<Journey items={portfolio.journey} />)
     portfolio.journey.forEach((m, i) => {
-      const stop = container.querySelector(`#${journeyStopId(i)}`) as HTMLElement
-      expect(stop).not.toBeNull()
-      expect(within(stop).getByRole('heading', { name: m.title })).toBeInTheDocument()
-      expect(within(stop).getByText(m.org)).toBeInTheDocument()
+      const stop = container.querySelector('#' + journeyStopId(i))!
+      expect(stop).toHaveTextContent(m.title)
+      expect(stop).toHaveTextContent(m.org)
     })
   })
-
-  test('staggers each card\'s highlights and stack', () => {
-    const { container } = render(<Journey items={portfolio.journey} />)
-    const card = container.querySelector(`#${journeyStopId(0)} article`) as HTMLElement
-    const items = [...card.querySelectorAll<HTMLElement>('[data-stagger] > li')]
-    expect(items.length).toBe(portfolio.journey[0]!.highlights.length + portfolio.journey[0]!.stack.length)
-    items.forEach((item) => expect(item.style.getPropertyValue('--i')).not.toBe(''))
+  test('connects each stop to a project that exists', () => {
+    const {container} = render(<><Journey items={portfolio.journey} /><Projects items={portfolio.projects} /></>)
+    const links=container.querySelectorAll<HTMLAnchorElement>('.related-work')
+    expect(links).toHaveLength(portfolio.journey.length)
+    links.forEach(link=>expect(container.querySelector(link.hash)).not.toBeNull())
+  })
+  test('selecting a checkpoint opens its matching milestone', () => {
+    render(<Journey items={portfolio.journey} />)
+    const map = screen.getByRole('group', { name: 'Career milestones' })
+    fireEvent.click(within(map).getByRole('button', { name: /Moringa/ }))
+    expect(screen.getByRole('button', { name: /2024 Moringa/ })).toHaveAttribute('aria-expanded', 'true')
   })
 })
-
 describe('Projects', () => {
-  test('staggers the project picker', () => {
-    render(<Projects items={portfolio.projects} />)
-    const items = screen.getAllByRole('listitem')
-    expect(items.map((li) => li.style.getPropertyValue('--i'))).toEqual(portfolio.projects.map((_, i) => String(i)))
+  test('switches between list and 3D gallery with every project', () => {
+    const { container } = render(<Projects items={portfolio.projects} />)
+    fireEvent.click(screen.getByText('List view'))
+    expect(container.querySelector('.collection')).toHaveClass('list')
+    fireEvent.click(screen.getByText("Gallery view"))
+    expect(container.querySelector('.collection')).toHaveClass('exhibition')
+    expect(container.querySelectorAll('[data-exhibit]')).toHaveLength(portfolio.projects.length)
   })
-
   test('lists every project as a button that focuses its screen', () => {
     render(<Projects items={portfolio.projects} />)
     fireEvent.click(screen.getByRole('button', { name: new RegExp(portfolio.projects[2]!.title) }))
@@ -172,9 +210,19 @@ describe('Nav logo', () => {
 })
 
 describe('Nav', () => {
-  test('links to every section after the hero', () => {
+  test('Escape closes the menu and returns focus to its toggle', () => {
     render(<Nav name={portfolio.profile.name} journeyCount={portfolio.journey.length} />)
-    SECTIONS.slice(1).forEach((s) =>
+    const menu = screen.getByRole('button', { name: 'Menu' })
+    fireEvent.click(menu)
+    expect(menu).toHaveAttribute('aria-expanded', 'true')
+    fireEvent.keyDown(screen.getByRole('link', { name: 'Projects' }), { key: 'Escape' })
+    expect(menu).toHaveAttribute('aria-expanded', 'false')
+    expect(menu).toHaveFocus()
+  })
+
+  test('links to every section', () => {
+    render(<Nav name={portfolio.profile.name} journeyCount={portfolio.journey.length} />)
+    SECTIONS.forEach((s) =>
       expect(screen.getByRole('link', { name: s.label })).toHaveAttribute('href', `#${s.id}`),
     )
   })

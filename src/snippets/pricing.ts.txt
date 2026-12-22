@@ -1,0 +1,10 @@
+export const priceDesign = (design: Design): Price => {
+  const upcharges = PARTS.flatMap((part): Upcharge[] => {
+    const finish = findFinish(design[part.id].finishId)
+    if (!finish || finish.priceCents === 0) return []
+    return [{ partId: part.id, label: `${part.label} · ${finish.name}`, cents: finish.priceCents }]
+  })
+  const totalCents = upcharges.reduce<number>((sum, upcharge) => sum + upcharge.cents, PRODUCT.basePriceCents)
+  return { baseCents: PRODUCT.basePriceCents, upcharges, totalCents }
+}
+
