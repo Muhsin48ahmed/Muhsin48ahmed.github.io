@@ -64,6 +64,9 @@ export function ProjectModal({ projects }: { projects: Project[] }) {
       flushSync(close)
       art.style.viewTransitionName = 'project-art'
     })
+    void transition.ready.catch((error) => {
+      if (error.name !== 'AbortError') throw error
+    })
     void transition.finished.finally(() => art.style.removeProperty('view-transition-name'))
   }
 

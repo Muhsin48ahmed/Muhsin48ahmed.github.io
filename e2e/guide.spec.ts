@@ -35,6 +35,8 @@ test('Nairobi model scenarios, animated city and architecture', async ({ page })
   await expect(result).toHaveText('6.37%')
   await expect(page.getByText(/percentage points/)).toBeVisible()
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  // Switching motion preference remounts the canvas. It renders only while in view.
+  await page.locator('[data-world=rides] .model-stage').scrollIntoViewIfNeeded()
   await expect(page.locator('[data-world=rides] .orbit-tools button')).toHaveCount(1)
   await page.getByRole('button', { name: 'Aerial' }).click()
   await page.getByRole('button', { name: 'Architecture', exact: true }).click()

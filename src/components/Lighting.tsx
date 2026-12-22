@@ -59,10 +59,8 @@ export function ThemeSwitch() {
   }, [auto])
   const label = night ? 'Switch to day mode' : 'Switch to night mode'
   function toggle() {
-    const change = () => choose(night ? 'day' : 'night')
-    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-      document.startViewTransition(change)
-    else change()
+    // Avoid snapshotting the whole WebGL gallery for a palette change.
+    choose(night ? 'day' : 'night')
   }
   return (
     <button className="theme-switch" title={label} aria-label={label} onClick={toggle}>

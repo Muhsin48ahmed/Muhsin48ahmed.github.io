@@ -279,9 +279,13 @@ function ProjectScreens({ items }: { items: Project[] }) {
                   const art = event.currentTarget.querySelector<HTMLElement>('.exhibit-art, .art')
                   if (!art || reduced || !document.startViewTransition) return focusProject(i)
                   art.style.viewTransitionName = 'project-art'
-                  document.startViewTransition(() => {
+                  const transition = document.startViewTransition(() => {
                     art.style.removeProperty('view-transition-name')
                     flushSync(() => focusProject(i))
+                  })
+                  // A quick dismissal can supersede the opening animation.
+                  void transition.ready.catch((error) => {
+                    if (error.name !== 'AbortError') throw error
                   })
                 }}
 

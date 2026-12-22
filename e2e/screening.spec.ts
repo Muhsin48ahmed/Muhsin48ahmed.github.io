@@ -35,8 +35,8 @@ test('opens desk film, résumé, local terminal and Kenya projects', async ({ pa
   await page.keyboard.press('Escape')
   await page.locator('[data-studio=terminal]').click()
   for (const cmd of ['whoami', 'projects', 'skills', 'contact']) {
-    await screen.locator('input').fill(cmd)
-    await screen.locator('input').press('Enter')
+    await screen.getByRole('textbox', { name: 'Command' }).fill(cmd)
+    await screen.getByRole('textbox', { name: 'Command' }).press('Enter')
   }
   await expect(screen.locator('pre')).toContainText('PostgreSQL')
   await expect(screen.locator('pre')).toContainText('@gmail.com')
