@@ -38,7 +38,7 @@ test.describe('immersive view', () => {
   })
 
   test('selects a skill with the rendered keyboard', async ({ page }) => {
-    const pad = page.locator('#about canvas')
+    const pad = page.locator('#about canvas[aria-label="Interactive skills keyboard"]')
     await pad.scrollIntoViewIfNeeded()
     await expect(page.locator('#about .art-stage img')).toHaveCount(0)
     const size = await pad.boundingBox()

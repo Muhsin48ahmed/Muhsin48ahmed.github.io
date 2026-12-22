@@ -56,7 +56,6 @@ export function Journey({ items }: { items: Milestone[] }) {
           {items.map((item, i) => (
             <button
               key={item.org}
-              aria-label={'Jump to ' + item.org}
               aria-pressed={active === i}
               onClick={() => {
                 setActive(i)
@@ -66,6 +65,7 @@ export function Journey({ items }: { items: Milestone[] }) {
                 })
               }}
             >
+              <span className="sr-only">Jump to </span>
               <span>0{i + 1}</span>
               <small>{item.period}</small>
               <strong>{item.org}</strong>

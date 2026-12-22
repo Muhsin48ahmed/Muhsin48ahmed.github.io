@@ -816,3 +816,9 @@
     inset-block: 60px 80px;
   }
 }
+html[data-theme='night'] #skills .line ul {
+  color: #dae9e2;
+}
+html[data-theme='night'] #skills button:is(:hover, [aria-pressed='true']) {
+  color: #99f4d7;
+}

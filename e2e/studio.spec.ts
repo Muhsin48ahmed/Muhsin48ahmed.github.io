@@ -77,7 +77,7 @@ test('About keeps the still portrait and the office film has playback controls',
   await page.getByRole('button', { name: 'Pause film' }).click()
   await expect.poll(() => office.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true)
   await page.getByRole('button', { name: '3D desk' }).click()
-  await expect(page.locator('#about canvas')).toBeVisible()
+  await expect(page.locator('#about canvas[aria-label="Interactive skills keyboard"]')).toBeVisible()
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(portrait).toHaveCount(0)
   await expect(page.locator('.portrait img')).toBeVisible()

@@ -86,7 +86,6 @@ export function Hero({ profile }: { profile: Profile }) {
           {(classic ? forms.slice(0, 3) : forms).map((form, i) => (
             <button
               key={form}
-              aria-label={form === 'MA' ? 'MA monogram' : undefined}
               aria-pressed={mode === i}
               onClick={(e) => {
                 setMode(i)
@@ -97,6 +96,7 @@ export function Hero({ profile }: { profile: Profile }) {
             >
               <sup>0{i + 1}</sup>
               {form}
+              {form === 'MA' && <span className="sr-only"> monogram</span>}
             </button>
           ))}
         </div>

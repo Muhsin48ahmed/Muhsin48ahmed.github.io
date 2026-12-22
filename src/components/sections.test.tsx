@@ -107,7 +107,7 @@ describe('Journey', () => {
     render(<Journey items={portfolio.journey} />)
     const map = screen.getByRole('group', { name: 'Career milestones' })
     fireEvent.click(within(map).getByRole('button', { name: /Moringa/ }))
-    expect(screen.getByRole('button', { name: /2024 Moringa/ })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('button', { name: /^2024 Moringa/ })).toHaveAttribute('aria-expanded', 'true')
   })
 })
 describe('Projects', () => {
