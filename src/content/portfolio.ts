@@ -130,6 +130,27 @@ export const portfolio: Portfolio = {
       ],
     },
     {
+      title: 'Aurelia Estates Virtual Tour',
+      category: 'Real estate · Interactive 3D',
+      summary:
+        'I built a sales site for homes sold before they’re built. It opens with a scroll-driven film, then lets buyers walk through a villa and an apartment room by room in 3D and register their interest at the end.',
+      impact: 'Scroll-scrubbed film · Walkable 3D villa and apartment',
+      highlights: [
+        'Buyers can fly over a dollhouse cutaway, step into any room at eye level and move between rooms through doorway labels or a live floor-plan minimap.',
+        'Scanned materials, a photographed HDRI sky and real furniture models give it a photographic look, with a lighter mode for devices without a GPU.',
+        'Every inquiry records which rooms the buyer looked at, so the sales team knows what caught their eye.',
+        'Each push to main runs 118 unit tests and Playwright checks on desktop and mobile before it deploys.',
+      ],
+      stack: ['React', 'TypeScript', 'React Three Fiber', 'Three.js', 'Vite', 'Playwright'],
+      repoUrl: 'https://github.com/Muhsin48ahmed/real-estate-virtual-tour',
+      demoUrl: 'https://muhsin48ahmed.github.io/real-estate-virtual-tour/',
+      charts: [
+        { src: '/charts/tour-film.jpg', alt: 'Opening film frame: a modern home lit at dusk under the headline “Exceptional homes, before they’re built.”', width: 1200, height: 750 },
+        { src: '/charts/tour-overview.jpg', alt: 'Dollhouse cutaway of the villa with labelled rooms, a pool terrace and the floor-plan minimap', width: 1000, height: 625 },
+        { src: '/charts/tour-living.jpg', alt: 'Eye-level view of the living room with a leather lounge chair, sofa and a wall of sliding glass', width: 1000, height: 625 },
+      ],
+    },
+    {
       title: 'Aero Runner Sneaker Configurator',
       category: '3D e-commerce · React Three Fiber',
       summary:
