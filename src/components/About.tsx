@@ -240,7 +240,12 @@ export function About({
                 <button
                   aria-pressed={office}
                   onClick={() => {
-                    if (!office) playOffice()
+                    // Start only after the desk has moved out of the way.
+                    // A blocked autoplay or failed load can then be retried in place.
+                    if (!office && !failed) {
+                      setHold(false)
+                      setEnded(false)
+                    }
                     choose(!office)
                   }}
                 >
