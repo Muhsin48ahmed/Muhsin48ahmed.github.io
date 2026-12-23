@@ -18,3 +18,12 @@ for name in civic-parcels nairobi-rain g63 aurelia aero-demo strata-demo mombasa
     -c:v libx264 -pix_fmt yuv420p -preset slow -crf "$quality" \
     -g 8 -bf 0 -refs 2 -sc_threshold 0 -movflags +faststart "$out/$name-scroll.mp4"
 done
+
+# Short, low-bandwidth copies of the same timeline for the initial mobile seek.
+starters=${2:-src/media/starters}
+mkdir -p "$starters"
+for pair in civic:civic-parcels rides:nairobi-rain onyx:g63 aurelia:aurelia aero:aero-demo strata:strata-demo health:mombasa-health churn:customer-churn stream:stream254-cinema; do
+  ffmpeg -nostdin -loglevel error -y -i "$out/${pair#*:}-scroll.mp4" \
+    -vf 'fps=8,scale=144:-2' -an -c:v libx264 -preset slow -crf 34 \
+    -g 12 -bf 0 -movflags +faststart "$starters/${pair%:*}-starter.mp4"
+done

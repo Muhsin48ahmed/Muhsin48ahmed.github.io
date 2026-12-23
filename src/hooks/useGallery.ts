@@ -1,3 +1,4 @@
+import { starters } from '../media/starters'
 import { readDeviceHints } from '../world/quality'
 import { useEffect, type RefObject } from 'react'
 
@@ -38,7 +39,8 @@ export function useGallery(
         return
       }
       pending.delete(video)
-      if (Math.abs(video.currentTime - target) > 1 / 48) video.currentTime = target
+      const fps = video.dataset.starter ? 8 : 24
+      if (Math.abs(video.currentTime - target) > 0.5 / fps) video.currentTime = target
     }
     function settled(event: Event) {
       if (!phonePreview) return wake()
@@ -88,10 +90,11 @@ export function useGallery(
         }
         card.style.setProperty('--played', String(t))
         if (phonePreview && Number.isFinite(video.duration) && (video.readyState >= 2 || video.seeking)) {
-          // Phone clips are constant 24 fps. Aim inside the frame so Safari
+          // Aim inside the frame so Safari
           // never decodes the same frame twice for tiny scroll changes.
-          const lastFrame = Math.max(0, Math.round(video.duration * 24) - 1)
-          seek(video, (Math.round(t * lastFrame) + 0.25) / 24)
+          const fps = video.dataset.starter ? 8 : 24
+          const lastFrame = Math.max(0, Math.round(video.duration * fps) - 1)
+          seek(video, (Math.round(t * lastFrame) + 0.25) / fps)
         } else if (!video.seeking && video.readyState >= 2 && Number.isFinite(video.duration)) {
           const target = t * (video.duration - 0.05)
           if (Math.abs(video.currentTime - target) > (sneaker ? 1 / 72 : 0.04)) video.currentTime = target
@@ -157,13 +160,60 @@ function loadPreviews(gallery: HTMLUListElement) {
   const active = new Map<HTMLVideoElement, AbortController>()
   let closed = false
 
+  const clips = gallery.querySelectorAll<HTMLVideoElement>('video[data-src]')
+  const smallRequests = new Map<HTMLVideoElement, AbortController>()
+  function attach(video: HTMLVideoElement, url: string, starter = false) {
+    const previous = urls.get(video)
+    if (starter) video.dataset.starter = 'loading'
+    else {
+      smallRequests.get(video)?.abort()
+      delete video.dataset.starter
+    }
+    delete video.dataset.ready
+    urls.set(video, url)
+    video.src = url
+    if (previous?.startsWith('blob:')) URL.revokeObjectURL(previous)
+  }
+
+  async function startSmall(video: HTMLVideoElement) {
+    const src = starters[video.closest<HTMLElement>('[data-exhibit]')?.dataset.exhibit ?? '']
+    if (!src || closed || video.src || smallRequests.has(video)) return
+    if (src.startsWith('data:')) return attach(video, src, true)
+    const controller = new AbortController()
+    smallRequests.set(video, controller)
+    try {
+      const response = await fetch(src, { signal: controller.signal })
+      if (!response.ok) return
+      const blob = await response.blob()
+      if (!closed && !controller.signal.aborted && !video.src) attach(video, URL.createObjectURL(blob), true)
+    } catch {
+      // The cover and the independent 24 fps download still work.
+    } finally {
+      smallRequests.delete(video)
+    }
+  }
+
+  // Keep the tiny downloads independent of the larger preview queue. A pair
+  // of stalled full previews must never leave the next card waiting.
+  const early = isMobile
+    ? new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) void startSmall(entry.target as HTMLVideoElement)
+          }
+        },
+        { rootMargin: (slowNetwork ? innerHeight : innerHeight * 2) + 'px 0px' },
+      )
+    : null
+  clips.forEach((video) => early?.observe(video))
+
   function next() {
     if (closed || active.size >= limit || document.hidden) return
     if (scrollY !== lastPosition) direction = Math.sign(scrollY - lastPosition)
     lastPosition = scrollY
     const queue: { video: HTMLVideoElement; distance: number }[] = []
     for (const video of near) {
-      if (video.src || active.has(video)) continue
+      if ((video.src && !video.dataset.starter) || active.has(video)) continue
       const bounds = video.getBoundingClientRect()
       const offset = bounds.top + bounds.height / 2 - innerHeight / 2
       const visible = bounds.bottom > 0 && bounds.top < innerHeight
@@ -190,12 +240,11 @@ function loadPreviews(gallery: HTMLUListElement) {
       if (!response.ok) throw new Error('Preview unavailable')
       const blob = await response.blob()
       if (closed || controller.signal.aborted) return
-      const url = URL.createObjectURL(blob)
-      urls.set(video, url)
-      video.src = url
+      attach(video, URL.createObjectURL(blob))
     } catch {
-      // Give the native player one try, retaining the poster if it also fails.
-      if (!closed && near.has(video)) video.src = src
+      // Keep a playable starter on a failed upgrade. Retry only if the
+      // card leaves and re-enters the preload window.
+      if (!closed && near.delete(video) && !video.src && !smallRequests.has(video)) attach(video, src)
     } finally {
       clearTimeout(timeout)
       active.delete(video)
@@ -221,16 +270,21 @@ function loadPreviews(gallery: HTMLUListElement) {
     },
     { rootMargin: ahead + 'px 0px' },
   )
-  gallery.querySelectorAll<HTMLVideoElement>('video[data-src]').forEach((video) => observer.observe(video))
+  if (warm) void startSmall(warm)
+  clips.forEach((video) => observer.observe(video))
   document.addEventListener('visibilitychange', next)
   return () => {
     closed = true
     active.forEach((controller) => controller.abort())
+    early?.disconnect()
+    smallRequests.forEach((controller) => controller.abort())
     observer.disconnect()
     document.removeEventListener('visibilitychange', next)
     for (const [video, url] of urls) {
+      delete video.dataset.starter
+      delete video.dataset.ready
       video.removeAttribute('src')
-      URL.revokeObjectURL(url)
+      if (url.startsWith('blob:')) URL.revokeObjectURL(url)
     }
   }
 }

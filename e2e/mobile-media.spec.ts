@@ -55,15 +55,30 @@ test('a delayed first film does not block the next mobile preview', async ({ pag
     const card = page.locator('#work-civic')
     await card.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
     await first
-    await page.locator('#work-nairobi video').evaluate((el) =>
-      el.scrollIntoView({ block: 'center', behavior: 'instant' }),
-    )
+    const film = card.locator('video')
+    await expect(film).toHaveAttribute('data-starter', 'ready')
+    await expect(film).toHaveCSS('opacity', '1')
+    const seek = (fraction: number) =>
+      film.evaluate((el, y) => {
+        const b = el.getBoundingClientRect()
+        scrollBy({ top: b.top + b.height / 2 - innerHeight * y, behavior: 'instant' })
+      }, fraction)
+    const position = () => film.evaluate((el: HTMLVideoElement) => el.currentTime / el.duration)
+    await seek(0.32)
+    await expect.poll(position).toBeGreaterThan(0.75)
+    await seek(0.7)
+    await expect.poll(position).toBeLessThan(0.45)
+    await page
+      .locator('#work-nairobi video')
+      .evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
     await expect(page.locator('#work-nairobi video')).toHaveAttribute('data-ready', 'true', { timeout: 9000 })
     await expect(card.locator('video')).not.toHaveAttribute('data-ready', 'true')
   } finally {
     release()
   }
-  await expect(page.locator('#work-civic video')).toHaveAttribute('data-ready', 'true')
+  const upgraded = page.locator('#work-civic video')
+  await expect(upgraded).toHaveAttribute('data-ready', 'true')
+  await expect.poll(() => upgraded.evaluate((el: HTMLVideoElement) => el.videoWidth)).toBe(480)
 })
 
 test('a slow preview body keeps its original download after headers arrive', async ({ page, isMobile }) => {

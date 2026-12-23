@@ -106,3 +106,9 @@
     }
   }
 }
+
+/* Both resolutions occupy the same player. Reveal only decoded frames. */
+.exhibition [data-film] .exhibit-art .studio-film[data-starter='ready'] {
+  opacity: 1;
+  transition: opacity 100ms ease-out;
+}

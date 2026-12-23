@@ -322,14 +322,23 @@ function ProjectScreens({ items }: { items: Project[] }) {
                             onError={(e) => {
                               const video = e.currentTarget
                               delete video.dataset.ready
+                              if (video.dataset.starter) {
+                                video.dataset.starter = 'failed'
+                                return
+                              }
                               if (video.src.startsWith('blob:') && video.dataset.src) video.src = video.dataset.src
                             }}
                             onLoadedMetadata={({ currentTarget: video }) => {
                               // Some mobile players wait for a seek before decoding paused media.
-                              if (video.readyState === 1 && !video.currentTime) video.currentTime = 0.001
+                              const position = Number(video.closest('li')?.style.getPropertyValue('--played'))
+                              if (position && Number.isFinite(video.duration))
+                                video.currentTime = position * Math.max(0, video.duration - 0.05)
+                              else if (video.readyState === 1 && !video.currentTime) video.currentTime = 0.001
                             }}
                             onLoadedData={(e) => {
-                              e.currentTarget.dataset.ready = 'true'
+                              const video = e.currentTarget
+                              if (video.dataset.starter) video.dataset.starter = 'ready'
+                              else video.dataset.ready = 'true'
                             }}
                           />
                         )}
