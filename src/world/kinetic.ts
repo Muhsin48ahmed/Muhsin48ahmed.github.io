@@ -109,15 +109,15 @@ void main(){
     light = 0,
     auto = 0
   return {
-    move(e: PointerEvent, dragging: boolean) {
+    move(e: PointerEvent, dragging: boolean, dx: number, dy: number) {
       if (!dragging && e.pointerType === 'mouse') {
         const canvas = e.currentTarget as HTMLCanvasElement
         aim = Math.atan2(canvas.clientHeight * 0.5 - e.offsetY, e.offsetX - canvas.clientWidth * 0.5) + 0.48
         moveUntil = performance.now() + 550
       }
       if (dragging) {
-        x += e.movementY * 0.009
-        y += e.movementX * 0.009
+        x += dy * 0.009
+        y += dx * 0.009
       }
     },
     draw(t: number, dt: number, scroll: number, options: ArtOptions, dragging: boolean) {
@@ -485,7 +485,11 @@ export function mountArt(
     if (visible) wake()
   })
   visibility.observe(canvas)
+  let lastX = 0
+  let lastY = 0
   canvas.onpointerdown = (e) => {
+    lastX = e.clientX
+    lastY = e.clientY
     if (!isPad) {
       canvas.setPointerCapture(e.pointerId)
       dragging = true
@@ -496,7 +500,9 @@ export function mountArt(
   }
   canvas.onpointermove = (e) => {
     wake()
-    art.move(e, dragging)
+    art.move(e, dragging, e.clientX - lastX, e.clientY - lastY)
+    lastX = e.clientX
+    lastY = e.clientY
   }
   canvas.addEventListener('webglcontextlost', fail)
   return () => {

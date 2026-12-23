@@ -1,3 +1,4 @@
+import { previewImage } from '../media/cover'
 import { smooth, useDeskTransition } from '../hooks/useDeskTransition'
 import { StudioFootage, workspaceMovie } from './StudioFootage'
 import { ActivityPanel, Workshop } from './Workshop'
@@ -108,11 +109,11 @@ export function About({
               </>
             )}
             <img
-              src="/muhsin-ahmed.webp"
+              {...previewImage('/muhsin-ahmed.webp')}
               width="1122"
               height="1402"
               alt={profile.name + ' in a navy suit and white shirt'}
-              loading="lazy"
+              loading="eager"
               decoding="async"
             />
           </div>

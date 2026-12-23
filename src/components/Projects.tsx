@@ -1,7 +1,9 @@
+import { previewImage } from '../media/cover'
 import { paths, useAudience } from './audience'
 import { estimateSurge } from '../world/surgeModel'
 import { Comparison } from './Comparison'
 import { flushSync } from 'react-dom'
+import { readDeviceHints } from '../world/quality'
 import { useGallery } from '../hooks/useGallery'
 import { projectFilms, storyFilms } from './StudioFootage'
 import { useEffect, useRef, useState } from 'react'
@@ -101,6 +103,8 @@ function ProjectScreens({ items }: { items: Project[] }) {
   const suppress = useRef(0)
   const collection = useRef<HTMLUListElement>(null)
   const reduced = usePrefersReducedMotion()
+  // Keep the selected source stable across orientation changes and swipes.
+  const [{ isMobile, slowNetwork, saveData }] = useState(readDeviceHints)
   useGallery(collection, list || horizontal, reduced, projectOpen)
   useEffect(() => {
     const rail = collection.current
@@ -113,7 +117,9 @@ function ProjectScreens({ items }: { items: Project[] }) {
           if (active) {
             setCurrent(Array.from(rail.children).indexOf(entry.target))
             // Prime the adjacent frames before a horizontal swipe brings them into view.
-            for (const neighbor of [entry.target.previousElementSibling, entry.target.nextElementSibling]) {
+            for (const neighbor of slowNetwork
+              ? []
+              : [entry.target.previousElementSibling, entry.target.nextElementSibling]) {
               const preview = neighbor?.querySelector('video')
               if (preview && !preview.src) preview.src = preview.dataset.src!
             }
@@ -130,8 +136,7 @@ function ProjectScreens({ items }: { items: Project[] }) {
     )
     Array.from(rail.children).forEach((el) => observer.observe(el))
     return () => observer.disconnect()
-  }, [horizontal, role, projectOpen, reduced])
-  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+  }, [horizontal, role, projectOpen, reduced, slowNetwork])
 
   useEffect(() => {
     const gallery = collection.current
@@ -224,6 +229,7 @@ function ProjectScreens({ items }: { items: Project[] }) {
           const { exhibit, title, cover, charts } = project
           const chapter = storyFilms[exhibit]
           const movie = chapter ?? projectFilms[exhibit]
+          const preview = isMobile || slowNetwork ? movie?.phone : movie?.preview
           const screens = exhibit === 'bakery'
           return (
             <li
@@ -305,16 +311,22 @@ function ProjectScreens({ items }: { items: Project[] }) {
                   <span className="exhibit-art" aria-hidden="true">
                     {movie ? (
                       <>
-                        <img className="poster" src={movie.poster} alt="" loading="lazy" />
+                        <img className="poster" {...previewImage(movie.poster)} alt="" />
                         {!reduced && !saveData && (
                           <video
                             className="studio-film"
-                            data-src={horizontal ? movie.horizontal ?? movie.preview : movie.preview}
+                            data-src={horizontal ? (movie.horizontal ?? preview) : preview}
                             preload="auto"
                             muted
                             playsInline
                             onError={(e) => {
-                              delete e.currentTarget.dataset.ready
+                              const video = e.currentTarget
+                              delete video.dataset.ready
+                              if (video.src.startsWith('blob:') && video.dataset.src) video.src = video.dataset.src
+                            }}
+                            onLoadedMetadata={({ currentTarget: video }) => {
+                              // Some mobile players wait for a seek before decoding paused media.
+                              if (video.readyState === 1 && !video.currentTime) video.currentTime = 0.001
                             }}
                             onLoadedData={(e) => {
                               e.currentTarget.dataset.ready = 'true'
@@ -325,7 +337,7 @@ function ProjectScreens({ items }: { items: Project[] }) {
                     ) : screens ? (
                       <span className="screens">
                         {charts?.slice(0, 2).map((c) => (
-                          <img key={c.src} src={c.src} alt="" loading="lazy" />
+                          <img key={c.src} {...previewImage(c.src)} alt="" />
                         ))}
                       </span>
                     ) : (

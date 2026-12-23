@@ -5,13 +5,13 @@ export function Tilt() {
   useEffect(() => {
     if (!on) return
     const el = document.querySelector<HTMLElement>('#hero .art-stage')
-    let start: number | undefined
+    let start: { beta: number; gamma: number } | undefined
     const move = (e: DeviceOrientationEvent) => {
       if (e.gamma === null || e.beta === null || !el) return
-      start ??= e.beta
+      start ??= { beta: e.beta, gamma: e.gamma }
       const limit = (n: number) => Math.max(-7, Math.min(7, n * 0.28))
       el.style.transform =
-        'perspective(850px) rotateY(' + limit(e.gamma) + 'deg) rotateX(' + limit(start - e.beta) + 'deg)'
+        'perspective(850px) rotateY(' + limit(e.gamma - start.gamma) + 'deg) rotateX(' + limit(start.beta - e.beta) + 'deg)'
     }
     window.addEventListener('deviceorientation', move)
     return () => {

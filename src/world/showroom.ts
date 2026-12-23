@@ -364,11 +364,19 @@ export function mountShowroom(
     }
   })
   observer.observe(canvas)
-  canvas.onpointerdown = (e) => canvas.setPointerCapture(e.pointerId)
+  let lastX = 0
+  let lastY = 0
+  canvas.onpointerdown = (e) => {
+    lastX = e.clientX
+    lastY = e.clientY
+    canvas.setPointerCapture(e.pointerId)
+  }
   canvas.onpointermove = (e) => {
     if (!canvas.hasPointerCapture(e.pointerId)) return
-    drag -= e.movementX * 0.012
-    tilt = T.MathUtils.clamp(tilt + e.movementY * 0.005, -0.42, 0.52)
+    drag -= (e.clientX - lastX) * 0.012
+    tilt = T.MathUtils.clamp(tilt + (e.clientY - lastY) * 0.005, -0.42, 0.52)
+    lastX = e.clientX
+    lastY = e.clientY
     wake()
   }
   canvas.addEventListener('webglcontextlost', fail)

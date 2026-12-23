@@ -13,6 +13,7 @@ export function ProjectModal({ projects }: { projects: Project[] }) {
   const index = useWorld((s) => s.focusedProject)
   const focusProject = useWorld((s) => s.focusProject)
   const [trip, setTrip] = useState<Omit<Shot, 'step'>>({ hour: 19, zone: 'inner' })
+  const drag = useRef(0)
   const closeButton = useRef<HTMLButtonElement>(null)
 
   const [copied, notify] = useState('')
@@ -128,6 +129,25 @@ export function ProjectModal({ projects }: { projects: Project[] }) {
         data-case={project.exhibit}
       >
         <div className="flex items-center justify-between">
+          <span
+            className="sheet-grip"
+            aria-hidden="true"
+            onPointerDown={(e) => {
+              drag.current = e.clientY
+              e.currentTarget.setPointerCapture(e.pointerId)
+            }}
+            onPointerMove={(e) => {
+              if (!e.currentTarget.hasPointerCapture(e.pointerId)) return
+              const distance = Math.max(0, e.clientY - drag.current)
+              e.currentTarget.closest<HTMLElement>('.cinema')?.style.setProperty('--pull', distance + 'px')
+            }}
+            onPointerUp={(e) => {
+              if (e.clientY - drag.current > 64) dismiss()
+            }}
+            onLostPointerCapture={(e) =>
+              e.currentTarget.closest<HTMLElement>('.cinema')?.style.removeProperty('--pull')
+            }
+          />
           <p className="eyebrow">
             {String(index + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')} · {project.category}
           </p>

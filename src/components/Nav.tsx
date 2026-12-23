@@ -14,10 +14,45 @@ import { ViewSwitch } from './ViewSwitch'
 
 export function Nav({ name, journeyCount }: { name: string; journeyCount: number }) {
   const active = useWorld((s) => sectionForStop(s.activeStop, journeyCount))
+  const header = useRef<HTMLElement>(null)
   const links = useRef<HTMLUListElement>(null)
   const [open, setOpen] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
   const projectOpen = useWorld((s) => s.focusedProject !== null)
+  useLayoutEffect(() => {
+    const bar = header.current
+    if (!bar || open || projectOpen || getViewMode() === 'classic') return
+    let anchor = scrollY
+    let touch = false
+    const start = () => {
+      anchor = scrollY
+      touch = true
+    }
+    const scroll = () => {
+      const delta = scrollY - anchor
+      if (scrollY < 140 || delta < -10) {
+        bar.removeAttribute('data-away')
+        anchor = scrollY
+      } else if (touch && delta > 44 && !document.querySelector('dialog[open]')) {
+        bar.setAttribute('data-away', '')
+        anchor = scrollY
+      }
+    }
+    const end = () => {
+      touch = false
+    }
+    window.addEventListener('touchstart', start, { passive: true })
+    window.addEventListener('touchend', end)
+    window.addEventListener('touchcancel', end)
+    window.addEventListener('scroll', scroll, { passive: true })
+    return () => {
+      bar.removeAttribute('data-away')
+      window.removeEventListener('touchstart', start)
+      window.removeEventListener('touchend', end)
+      window.removeEventListener('touchcancel', end)
+      window.removeEventListener('scroll', scroll)
+    }
+  }, [open, projectOpen])
   useLayoutEffect(() => {
     const list = links.current
     if (!list || getViewMode() === 'classic') return
@@ -52,7 +87,7 @@ export function Nav({ name, journeyCount }: { name: string; journeyCount: number
     .toUpperCase()
 
   return (
-    <header className="site-header" inert={projectOpen} data-home={active === 'hero'}>
+    <header ref={header} className="site-header" inert={projectOpen} data-home={active === 'hero'}>
       <nav
         aria-label="Main"
         onPointerMove={(e) => {

@@ -1,3 +1,4 @@
+import { previewImage } from '../media/cover'
 import { useEffect, useRef, useState } from 'react'
 import { getViewMode } from '../content/viewMode'
 import type { ArtOptions } from '../world/kinetic'
@@ -61,7 +62,7 @@ export function KineticArt(props: ArtOptions) {
             if (!enabled && !props.keyboard && props.clock === undefined)
               window.dispatchEvent(new Event('art-ready'))
           }}
-          src={name === 'MA' ? '/ma.svg' : `/${name.toLowerCase()}.webp`}
+          {...previewImage(name === 'MA' ? '/ma.svg' : `/${name.toLowerCase()}.webp`)}
           alt=""
         />
       )}

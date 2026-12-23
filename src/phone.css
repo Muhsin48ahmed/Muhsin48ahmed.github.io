@@ -1,0 +1,108 @@
+.phone-contact,
+.sheet-grip,
+.inspector .phone-fullscreen {
+  display: none;
+}
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
+  .inspector .phone-fullscreen {
+    display: inline-flex;
+  }
+  .project-player:fullscreen {
+    object-fit: contain;
+    background: black;
+  }
+  .phone-contact {
+    display: flex;
+    justify-content: space-evenly;
+    flex-wrap: wrap;
+    margin-block: 18px;
+    gap: 6px 12px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .phone-contact a {
+    padding-block: 13px;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  .project-sheet.cinema > div:first-child {
+    padding-top: 22px;
+  }
+  .sheet-grip {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    inset: 0 20% auto;
+    height: 24px;
+    touch-action: none;
+  }
+  .sheet-grip::after {
+    content: '';
+    width: 42px;
+    height: 4px;
+    border-radius: 3px;
+    background: currentColor;
+    opacity: 0.45;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .project-sheet.cinema {
+      translate: 0 var(--pull, 0);
+    }
+    .site-header {
+      transition: opacity 0.2s;
+    }
+    .site-header[data-away]:not(:focus-within),
+    html[data-portrait='docked']:has(.site-header[data-away]:not(:focus-within)) .travelling-portrait {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #hero .art-stage {
+      transition: transform 0.14s ease-out;
+    }
+  }
+}
+@media (max-width: 800px) {
+  html[data-view='immersive'] #hero {
+    .intro {
+      margin-top: max(78px, env(safe-area-inset-top));
+    }
+    h1 {
+      font-size: clamp(56px, min(19vw, 9svh), 90px);
+      margin-bottom: 16px;
+    }
+    .hero-byline {
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .hero-byline img {
+      width: clamp(58px, 16vw, 76px);
+    }
+    .hero-byline p {
+      font-size: clamp(16px, 4.6vw, 20px);
+      margin-bottom: 4px;
+    }
+    figure {
+      height: min(86vw, 40svh);
+    }
+    .guide-links {
+      margin-top: 8px;
+    }
+  }
+  .exhibition .category {
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+  .exhibition .impact,
+  .profile-intro p {
+    text-wrap: pretty;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .exhibition [data-film]:not([data-demo]) .exhibit-art {
+      overflow: hidden;
+      filter: brightness(calc(0.94 + 0.06 * var(--scene, 1)));
+    }
+    .exhibition [data-film]:not([data-demo]) .exhibit-art :is(video, .poster) {
+      transform: translateY(calc(2% - 4% * var(--played, 0))) scale(1.05);
+    }
+  }
+}

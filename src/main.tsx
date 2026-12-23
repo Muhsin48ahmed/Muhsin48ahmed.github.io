@@ -34,3 +34,4 @@ import './profile.css'
 
 import './showcase.css'
 import './refinements.css'
+import './phone.css'

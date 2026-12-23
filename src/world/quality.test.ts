@@ -14,6 +14,7 @@ describe('initialTier', () => {
   test('starts low on a weak device or with data saver', () => {
     expect(initialTier({ ...desktop, hardwareConcurrency: 2, deviceMemory: 2 })).toBe('low')
     expect(initialTier({ ...desktop, saveData: true })).toBe('low')
+    expect(initialTier({ ...desktop, isMobile: true, slowNetwork: true })).toBe('low')
   })
 
   test('treats unknown hardware as medium', () => {

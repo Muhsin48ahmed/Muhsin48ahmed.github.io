@@ -1,3 +1,4 @@
+import { previewImage } from '../media/cover'
 import { Tilt } from './Tilt'
 import { useEffect, useState } from 'react'
 import { ArrowUpRightIcon } from '@phosphor-icons/react/dist/csr/ArrowUpRight'
@@ -33,7 +34,7 @@ export function Hero({ profile }: { profile: Profile }) {
           <i>{intro && !classic ? letters(last.join(' '), first!.length) : last.join(' ')}</i>
         </h1>
         <div className="hero-byline">
-          <img src="/muhsin-ahmed.webp" alt="" width="1122" height="1402" />
+          <img {...previewImage('/muhsin-ahmed.webp')} alt="" width="1122" height="1402" />
           <div>
             <p>{profile.role.replace(' & ', '\n& ')}</p>
             <a className="availability" href="#contact">

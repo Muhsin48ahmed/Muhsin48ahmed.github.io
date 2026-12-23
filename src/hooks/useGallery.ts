@@ -1,3 +1,4 @@
+import { readDeviceHints } from '../world/quality'
 import { useEffect, type RefObject } from 'react'
 
 const clamp = (n: number) => Math.max(0, Math.min(1, n))
@@ -120,19 +121,27 @@ export function useGallery(
 // Cache complete, small clips before scrubbing. Seeking a partially buffered MP4
 // otherwise interrupts its download with a new byte-range request on each scroll.
 function loadPreviews(gallery: HTMLUListElement) {
+  const { isMobile, slowNetwork } = readDeviceHints()
+  const ahead = slowNetwork ? 160 : isMobile ? Math.max(720, innerHeight) : 640
   const near = new Set<HTMLVideoElement>()
+  let lastPosition = window.scrollY
+  let direction = 1
   const urls = new Map<HTMLVideoElement, string>()
   let active: { video: HTMLVideoElement; controller: AbortController } | undefined
   let closed = false
 
   async function next() {
     if (closed || active || document.hidden) return
+    if (scrollY !== lastPosition) direction = Math.sign(scrollY - lastPosition)
+    lastPosition = scrollY
     let candidate: HTMLVideoElement | undefined
     let closest = Infinity
     for (const video of near) {
       if (video.src) continue
       const bounds = video.getBoundingClientRect()
-      const distance = Math.abs(bounds.top + bounds.height / 2 - innerHeight / 2)
+      const offset = bounds.top + bounds.height / 2 - innerHeight / 2
+      const visible = bounds.bottom > 0 && bounds.top < innerHeight
+      const distance = Math.abs(offset) + (visible ? 0 : innerHeight * (offset * direction > 0 ? 1 : 2))
       if (distance < closest) {
         candidate = video
         closest = distance
@@ -163,17 +172,21 @@ function loadPreviews(gallery: HTMLUListElement) {
     }
   }
 
+  const warm =
+    isMobile && !slowNetwork && scrollY === 0 && (!location.hash || location.hash === '#hero')
+      ? gallery.querySelector<HTMLVideoElement>('video[data-src]')
+      : null
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         const video = entry.target as HTMLVideoElement
-        if (entry.isIntersecting) near.add(video)
+        if (entry.isIntersecting || (video === warm && scrollY === 0)) near.add(video)
         else near.delete(video)
       }
       if (active && !near.has(active.video)) active.controller.abort()
       void next()
     },
-    { rootMargin: '640px 0px' },
+    { rootMargin: ahead + 'px 0px' },
   )
   gallery.querySelectorAll<HTMLVideoElement>('video[data-src]').forEach((video) => observer.observe(video))
   document.addEventListener('visibilitychange', next)

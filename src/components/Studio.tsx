@@ -176,6 +176,17 @@ export function CallingCard({ profile, sent }: { profile: Profile; sent?: boolea
         />
         <p>Scan to save {profile.name}</p>
       </dialog>
+      <div className="phone-contact">
+        <a href={'mailto:' + profile.email}>Email</a>
+        {profile.resumeUrl && (
+          <a href={profile.resumeUrl} download>
+            Download CV
+          </a>
+        )}
+        <a href={'data:text/vcard;charset=utf-8,' + encodeURIComponent(vcard)} download="Muhsin-Ahmed.vcf">
+          Add to contacts
+        </a>
+      </div>
       {sent ? (
         <p className="flip" role="status">
           Message sent

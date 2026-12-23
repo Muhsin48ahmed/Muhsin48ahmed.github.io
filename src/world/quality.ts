@@ -6,6 +6,7 @@ export interface DeviceHints {
   hardwareConcurrency: number | undefined
   deviceMemory: number | undefined
   isMobile: boolean
+  slowNetwork?: boolean
   saveData: boolean
   prefersReducedMotion: boolean
 }
@@ -29,7 +30,7 @@ const WEAK_MEMORY_GB = 4
 
 /** Starting tier from what the browser tells us; the performance monitor adjusts from there. */
 export function initialTier(device: DeviceHints): QualityTier {
-  if (device.saveData) return 'low'
+  if (device.saveData || (device.isMobile && device.slowNetwork)) return 'low'
   const cores = device.hardwareConcurrency
   const memory = device.deviceMemory
   if ((cores !== undefined && cores < WEAK_CORES) || (memory !== undefined && memory < WEAK_MEMORY_GB))
@@ -73,11 +74,17 @@ export const useQuality = create<QualityState>()((set) => ({
 }))
 
 export function readDeviceHints(): DeviceHints {
-  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } }
+  const nav = navigator as Navigator & {
+    deviceMemory?: number
+    connection?: { saveData?: boolean; effectiveType?: string; downlink?: number }
+  }
   return {
     hardwareConcurrency: nav.hardwareConcurrency,
     deviceMemory: nav.deviceMemory,
-    isMobile: window.matchMedia?.('(max-width: 767px), (pointer: coarse)').matches ?? false,
+    slowNetwork:
+      ['slow-2g', '2g', '3g'].includes(nav.connection?.effectiveType ?? '') ||
+      (nav.connection?.downlink ?? Infinity) < 2,
+    isMobile: window.matchMedia?.('(max-width: 800px), (pointer: coarse)').matches ?? false,
     saveData: nav.connection?.saveData ?? false,
     prefersReducedMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
   }

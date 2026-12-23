@@ -181,6 +181,25 @@ export function ProjectWorld({
               {wide ? 'Split view' : 'Wide view'}
             </button>
           )}
+          {showingFilm && (view === 'Demo' || view === 'Model') && (
+            <button
+              className="phone-fullscreen"
+              onClick={async () => {
+                const video = player.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null
+                if (!video) return
+                try {
+                  if (video.webkitEnterFullscreen) return video.webkitEnterFullscreen()
+                  if (video.requestFullscreen) return await video.requestFullscreen()
+                } catch {
+                  // Embedded browsers may restrict native fullscreen.
+                }
+                expand(true)
+                video.scrollIntoView({ block: 'center' })
+              }}
+            >
+              Full screen
+            </button>
+          )}
           <button aria-pressed={view === 'Behind the scenes'} onClick={() => change('Behind the scenes')}>
             Behind the scenes
           </button>
