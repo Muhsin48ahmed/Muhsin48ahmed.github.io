@@ -1,3 +1,4 @@
+import workspaceCover from '../media/workspace-cover.webp?inline'
 import { previewImage } from '../media/cover'
 import { smooth, useDeskTransition } from '../hooks/useDeskTransition'
 import { StudioFootage, workspaceMovie } from './StudioFootage'
@@ -87,13 +88,26 @@ export function About({
   const reduced = usePrefersReducedMotion()
   const group = skillGroups.find((g) => g.skills.includes(tools[index] ?? ''))
   const immersive = getViewMode() !== 'classic'
-  const { track, frame, progress, choose } = useDeskTransition(immersive && !reduced && !failed, !!screen)
-  const push = screen && !failed ? progress : 0
+  const { track, frame, progress, choose } = useDeskTransition(immersive && !reduced)
+  const push = progress
   const office = push > 0.91
   const blend = smooth(0.8, 0.99, push)
+  function playOffice() {
+    // Keep play() inside the tap for Safari's user activation requirement.
+    const video = frame.current?.querySelector<HTMLVideoElement>('.office-shot video')
+    if (!video) return
+    if (video.error) video.load()
+    if (video.ended) video.currentTime = 0
+    fail(false)
+    setEnded(false)
+    setHold(false)
+    void video.play().catch((error) => {
+      if (error.name !== 'AbortError' && video.paused) setHold(true)
+    })
+  }
   useEffect(() => {
-    if (!screen || progress > 0.02) return
-    if (screen.currentTime > 0) screen.currentTime = 0
+    if (progress > 0.02) return
+    if (screen && screen.currentTime > 0) screen.currentTime = 0
     setEnded(false)
     setHold(false)
   }, [screen, progress])
@@ -171,7 +185,7 @@ export function About({
       </div>
       {immersive && <PersonalNotes />}
       <div className="split toolkit">
-        <div ref={track} className="desk-track" data-scroll={immersive && !reduced && !failed}>
+        <div ref={track} className="desk-track" data-scroll={immersive && !reduced}>
           <div ref={frame} className="visual" data-reveal>
             <div className="desk-scene" style={{ '--blend': blend, '--push': push } as React.CSSProperties}>
               <div className="desk-render" inert={office}>
@@ -185,13 +199,17 @@ export function About({
                   screen={screen}
                 />
               </div>
-              {immersive && !failed && (
-                <div className="office-shot" inert={!office}>
+              {immersive && (
+                <div className="office-shot" inert={!office} style={{ backgroundImage: `url(${workspaceCover})` }}>
                   <StudioFootage
                     src={workspaceMovie}
                     paused={!office || hold}
                     onReady={setScreen}
-                    onFailure={() => fail(true)}
+                    onBlocked={setHold}
+                    onFailure={() => {
+                      setScreen(null)
+                      fail(true)
+                    }}
                     onEnded={() => {
                       setHold(true)
                       setEnded(true)
@@ -201,11 +219,17 @@ export function About({
                     <button
                       className="motion-toggle"
                       onClick={() => {
-                        setEnded(false)
-                        setHold(!hold)
+                        if (failed || hold || ended || !screen) playOffice()
+                        else setHold(true)
                       }}
                     >
-                      {ended ? 'Replay film' : hold ? 'Play film' : 'Pause film'}
+                      {failed
+                        ? 'Retry film'
+                        : ended
+                          ? 'Replay film'
+                          : hold || !screen
+                            ? 'Play film'
+                            : 'Pause film'}
                     </button>
                   )}
                 </div>
@@ -213,11 +237,15 @@ export function About({
             </div>
             {immersive && (
               <div className="desk-tools">
-                {!failed && (
-                  <button aria-pressed={office} onClick={() => choose(!office)}>
-                    {office ? '3D desk' : 'Studio film'}
-                  </button>
-                )}
+                <button
+                  aria-pressed={office}
+                  onClick={() => {
+                    if (!office) playOffice()
+                    choose(!office)
+                  }}
+                >
+                  {office ? '3D desk' : 'Studio film'}
+                </button>
                 {objects.map((label, n) => (
                   <button
                     key={label}

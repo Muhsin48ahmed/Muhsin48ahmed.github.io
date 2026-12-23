@@ -146,3 +146,57 @@ test('the phone preview stays opaque until the matching sharp frame takes over',
   expect(Number(await card.getAttribute('data-first-frame'))).toBeLessThan(0.025)
   await expect(sharp).toHaveCSS('opacity', '1')
 })
+
+test('the toolkit film opens before decoding and stays playable when autoplay is blocked', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile)
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play = function () {
+      if (this.closest('.office-shot') && !this.hasAttribute('data-allow'))
+        return Promise.reject(new DOMException('Tap to play', 'NotAllowedError'))
+      return play.call(this)
+    }
+  })
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route(/workspace-mobile.*\.mp4/, async (route) => {
+    await gate
+    await route.continue()
+  })
+  const shot = page.locator('.office-shot')
+  const video = shot.locator('video')
+  try {
+    await page.goto('/#about', { waitUntil: 'domcontentloaded' })
+    await page.getByRole('button', { name: 'Studio film', exact: true }).tap()
+    await expect(shot).toHaveCSS('opacity', '1')
+    await expect(shot).toHaveCSS('background-image', /data:image\/webp/)
+    await expect(video).toHaveAttribute('data-ready', 'false')
+    await expect(shot.getByRole('button', { name: 'Play film' })).toBeVisible()
+  } finally {
+    release()
+  }
+  await video.evaluate((el) => el.setAttribute('data-allow', ''))
+  await shot.getByRole('button', { name: 'Play film' }).tap()
+  await expect(video).toHaveAttribute('data-ready', 'true')
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0)
+})
+
+test('studio film can retry after an unavailable file', async ({ page, isMobile }) => {
+  test.skip(!isMobile)
+  const path = /workspace-mobile.*\.mp4/
+  await page.route(path, (route) => route.abort())
+  await page.goto('/#about')
+  await page.getByRole('button', { name: 'Studio film', exact: true }).tap()
+  const retry = page.getByRole('button', { name: 'Retry film' })
+  await expect(retry).toBeVisible()
+  await page.unroute(path)
+  await retry.tap()
+  await expect
+    .poll(() => page.locator('.office-shot video').evaluate((v: HTMLVideoElement) => v.currentTime))
+    .toBeGreaterThan(0)
+})

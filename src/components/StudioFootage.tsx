@@ -8,6 +8,7 @@ import streamCinema from '../media/stream254-cinema.mp4'
 import nairobiRain from '../media/nairobi-rain.mp4'
 import portraitMovie from '../media/portrait.mp4'
 import workspaceMovie from '../media/workspace.mp4'
+import workspaceMobile from '../media/workspace-mobile.mp4'
 import strataDemo from '../media/strata-demo.mp4'
 import aeroDemo from '../media/aero-demo.mp4'
 import civicPhone from '../media/phone/civic-parcels-scroll.mp4'
@@ -152,6 +153,7 @@ export function StudioFootage({
   onEnded,
   onReady,
   onFailure,
+  onBlocked,
 }: {
   src: string
   time?: number
@@ -159,6 +161,7 @@ export function StudioFootage({
   onEnded?: () => void
   onReady?: (video: HTMLVideoElement) => void
   onFailure?: () => void
+  onBlocked?: (hold: boolean) => void
 }) {
   const ref = useRef<HTMLVideoElement>(null)
   const [ready, show] = useState(false)
@@ -187,6 +190,25 @@ export function StudioFootage({
       document.removeEventListener('visibilitychange', update)
     }
   }, [inlineOffice])
+  // Warm the desk before the sticky scene enters view. Preloading must
+  // never start playback or depend on the first decoded frame.
+  const [phone] = useState(() => window.matchMedia?.('(max-width: 800px), (pointer: coarse)').matches)
+  const [warm, setWarm] = useState(false)
+  useEffect(() => {
+    const video = ref.current
+    if (!inlineOffice || !video || !window.IntersectionObserver) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setWarm(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: '1000px 0px' },
+    )
+    observer.observe(video)
+    return () => observer.disconnect()
+  }, [inlineOffice])
   const playing = visible && !paused
   useEffect(() => {
     if (!inlineOffice || !playing || !ready) return
@@ -201,9 +223,12 @@ export function StudioFootage({
     const video = ref.current
     if (!video) return
     if (!window.IntersectionObserver) return
-    if (playing) void video.play().catch(() => {})
-    else video.pause()
-  }, [playing])
+    if (playing) {
+      void video.play().catch((error) => {
+        if (error.name !== 'AbortError' && video.paused) onBlocked?.(true)
+      })
+    } else video.pause()
+  }, [playing, onBlocked])
   useEffect(() => {
     const video = ref.current
     if (time === undefined || !video || !Number.isFinite(video.duration)) return
@@ -216,10 +241,10 @@ export function StudioFootage({
       aria-hidden="true"
       className="studio-film"
       data-ready={ready}
-      src={src}
+      src={inlineOffice && phone ? workspaceMobile : src}
       muted
       playsInline
-      preload={visible && (time !== undefined || inlineOffice) ? 'auto' : 'none'}
+      preload={warm || (visible && (time !== undefined || inlineOffice)) ? 'auto' : 'none'}
       loop={time === undefined && src === portraitMovie}
       onEnded={onEnded}
       onLoadedData={(e) => {

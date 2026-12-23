@@ -7,7 +7,7 @@ export function smooth(from: number, to: number, value: number) {
 
 // The difference between the sticky frame and its track is the distance already travelled.
 // A manual selection holds until the visitor moves back through the opposite end.
-export function useDeskTransition(enabled: boolean, ready: boolean) {
+export function useDeskTransition(enabled: boolean) {
   const track = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLDivElement>(null)
   const manual = useRef<number | null>(null)
@@ -21,7 +21,7 @@ export function useDeskTransition(enabled: boolean, ready: boolean) {
   useEffect(() => {
     const wrapper = track.current,
       stage = frame.current
-    if (!enabled || !ready || !wrapper || !stage) return
+    if (!enabled || !wrapper || !stage) return
     let raf = 0,
       value = 0,
       previous = 0,
@@ -60,6 +60,6 @@ export function useDeskTransition(enabled: boolean, ready: boolean) {
       window.removeEventListener('scroll', wake)
       window.removeEventListener('resize', wake)
     }
-  }, [enabled, ready])
+  }, [enabled])
   return { track, frame, progress, choose }
 }
