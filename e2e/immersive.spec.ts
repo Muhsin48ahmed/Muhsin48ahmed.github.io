@@ -108,7 +108,7 @@ test.describe('immersive view', () => {
 test('each project renders its own exhibit and opens the corresponding case study', async ({ page }) => {
   await page.goto('/')
   // Ten sequential case studies share a software WebGL renderer in headless Chrome.
-  test.setTimeout(120_000)
+  test.setTimeout(240_000)
   const exhibits = page.locator('[data-exhibit]')
   await expect(exhibits).toHaveCount(10)
   for (const item of await exhibits.all()) {
