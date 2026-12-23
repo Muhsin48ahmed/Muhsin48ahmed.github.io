@@ -81,7 +81,7 @@ for (const id of ['onyx', 'aurelia']) {
     await page.goto('/#work-' + id)
     const card = page.locator('#work-' + id + ' .card')
     await card.scrollIntoViewIfNeeded()
-    const preview = card.locator('video')
+    const preview = card.locator('video[data-src]')
     await expect(preview).toHaveAttribute('data-ready', 'true')
     const source = await preview.getAttribute('data-src')
     expect(source).toContain(id === 'onyx' ? 'g63-scroll' : 'aurelia-scroll')

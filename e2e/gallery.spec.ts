@@ -25,7 +25,7 @@ for (const id of ['aero', 'strata']) {
     await page.goto('/#work-' + id)
     const item = page.locator('#work-' + id)
     await item.evaluate(el=>el.scrollIntoView({block:'center'}))
-    await expect(item.locator('video')).toHaveAttribute('data-ready', 'true')
+    await expect(item.locator('video[data-src]')).toHaveAttribute('data-ready', 'true')
     await expect(page.locator('.site-header')).toHaveAttribute('data-project', id)
     await item.locator('.card').click()
     await expect(page.locator('.project-player')).toHaveAttribute('src', new RegExp(id + '-demo'))

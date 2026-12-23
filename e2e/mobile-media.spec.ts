@@ -55,7 +55,7 @@ test('a delayed first film does not block the next mobile preview', async ({ pag
     const card = page.locator('#work-civic')
     await card.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
     await first
-    const film = card.locator('video')
+    const film = card.locator('video[data-starter]')
     await expect(film).toHaveAttribute('data-starter', 'ready')
     await expect(film).toHaveCSS('opacity', '1')
     const seek = (fraction: number) =>
@@ -69,14 +69,16 @@ test('a delayed first film does not block the next mobile preview', async ({ pag
     await seek(0.7)
     await expect.poll(position).toBeLessThan(0.45)
     await page
-      .locator('#work-nairobi video')
+      .locator('#work-nairobi video[data-src]')
       .evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
-    await expect(page.locator('#work-nairobi video')).toHaveAttribute('data-ready', 'true', { timeout: 9000 })
-    await expect(card.locator('video')).not.toHaveAttribute('data-ready', 'true')
+    await expect(page.locator('#work-nairobi video[data-src]')).toHaveAttribute('data-ready', 'true', {
+      timeout: 9000,
+    })
+    await expect(card.locator('video[data-src]')).not.toHaveAttribute('data-ready', 'true')
   } finally {
     release()
   }
-  const upgraded = page.locator('#work-civic video')
+  const upgraded = page.locator('#work-civic video[data-src]')
   await expect(upgraded).toHaveAttribute('data-ready', 'true')
   await expect.poll(() => upgraded.evaluate((el: HTMLVideoElement) => el.videoWidth)).toBe(480)
 })
@@ -93,8 +95,54 @@ test('a slow preview body keeps its original download after headers arrive', asy
     }
   })
   await page.goto('/#work-civic')
-  const preview = page.locator('#work-civic video')
+  const preview = page.locator('#work-civic video[data-src]')
   await preview.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
   await expect(preview).toHaveAttribute('src', /^blob:/, { timeout: 30000 })
   await expect(preview).toHaveAttribute('data-ready', 'true')
+})
+
+test('the phone preview stays opaque until the matching sharp frame takes over', async ({ page, isMobile }) => {
+  test.skip(!isMobile)
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route(/civic-parcels-scroll.*\.mp4/, async (route) => {
+    await gate
+    await route.continue()
+  })
+  const card = page.locator('#work-civic')
+  const starter = card.locator('video[data-starter]')
+  const sharp = card.locator('video[data-src]')
+  try {
+    await page.goto('/#work-civic', { waitUntil: 'domcontentloaded' })
+    await starter.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    await expect(starter).toHaveCSS('opacity', '1')
+    await expect.poll(() => starter.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.5)
+    await card.evaluate((el) => {
+      const low = el.querySelector<HTMLVideoElement>('video[data-starter]')!
+      const high = el.querySelector<HTMLVideoElement>('video[data-src]')!
+      const sample = () => {
+        const opacity = Number(getComputedStyle(high).opacity)
+        if (opacity < 1 && Number(getComputedStyle(low).opacity) < 1) el.dataset.gap = 'true'
+        if (opacity > 0 && !el.dataset.firstFrame) {
+          el.dataset.firstFrame = String(
+            Math.abs(
+              high.currentTime / high.duration - Number((el as HTMLElement).style.getPropertyValue('--played')),
+            ),
+          )
+        }
+        if (opacity < 1 || low.src) requestAnimationFrame(sample)
+        else el.dataset.complete = 'true'
+      }
+      sample()
+    })
+  } finally {
+    release()
+  }
+  await expect(sharp).toHaveAttribute('data-ready', 'true')
+  await expect(card).toHaveAttribute('data-complete', 'true')
+  await expect(card).not.toHaveAttribute('data-gap', 'true')
+  expect(Number(await card.getAttribute('data-first-frame'))).toBeLessThan(0.025)
+  await expect(sharp).toHaveCSS('opacity', '1')
 })

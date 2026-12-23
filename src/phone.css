@@ -107,8 +107,11 @@
   }
 }
 
-/* Both resolutions occupy the same player. Reveal only decoded frames. */
+/* Keep the starter opaque while the sharper layer fades in. */
 .exhibition [data-film] .exhibit-art .studio-film[data-starter='ready'] {
   opacity: 1;
   transition: opacity 100ms ease-out;
+}
+.exhibition [data-film] .exhibit-art video[data-starter] + video[data-src] {
+  transition: opacity 160ms ease-out;
 }

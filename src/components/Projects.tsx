@@ -1,3 +1,4 @@
+import { primePreview } from '../hooks/previewHandoff'
 import { previewImage } from '../media/cover'
 import { paths, useAudience } from './audience'
 import { estimateSurge } from '../world/surgeModel'
@@ -312,6 +313,22 @@ function ProjectScreens({ items }: { items: Project[] }) {
                     {movie ? (
                       <>
                         <img className="poster" {...previewImage(movie.poster)} alt="" />
+                        {!reduced && !saveData && isMobile && !horizontal && (
+                          <video
+                            className="studio-film"
+                            data-starter="idle"
+                            muted
+                            playsInline
+                            preload="auto"
+                            onLoadedMetadata={({ currentTarget }) => primePreview(currentTarget)}
+                            onLoadedData={({ currentTarget }) => {
+                              currentTarget.dataset.starter = 'ready'
+                            }}
+                            onError={({ currentTarget }) => {
+                              currentTarget.dataset.starter = 'failed'
+                            }}
+                          />
+                        )}
                         {!reduced && !saveData && (
                           <video
                             className="studio-film"
@@ -322,13 +339,10 @@ function ProjectScreens({ items }: { items: Project[] }) {
                             onError={(e) => {
                               const video = e.currentTarget
                               delete video.dataset.ready
-                              if (video.dataset.starter) {
-                                video.dataset.starter = 'failed'
-                                return
-                              }
                               if (video.src.startsWith('blob:') && video.dataset.src) video.src = video.dataset.src
                             }}
                             onLoadedMetadata={({ currentTarget: video }) => {
+                              if (isMobile && !horizontal) return primePreview(video)
                               // Some mobile players wait for a seek before decoding paused media.
                               const position = Number(video.closest('li')?.style.getPropertyValue('--played'))
                               if (position && Number.isFinite(video.duration))
@@ -336,9 +350,7 @@ function ProjectScreens({ items }: { items: Project[] }) {
                               else if (video.readyState === 1 && !video.currentTime) video.currentTime = 0.001
                             }}
                             onLoadedData={(e) => {
-                              const video = e.currentTarget
-                              if (video.dataset.starter) video.dataset.starter = 'ready'
-                              else video.dataset.ready = 'true'
+                              if (!isMobile || horizontal) e.currentTarget.dataset.ready = 'true'
                             }}
                           />
                         )}

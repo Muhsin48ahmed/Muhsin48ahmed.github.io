@@ -1,3 +1,4 @@
+import { previewTime, watchHandoff } from './previewHandoff'
 import { starters } from '../media/starters'
 import { readDeviceHints } from '../world/quality'
 import { useEffect, type RefObject } from 'react'
@@ -58,7 +59,7 @@ export function useGallery(
       let closest = Infinity
       const bounds = Array.from(near, (card) => {
         const rect = card.getBoundingClientRect()
-        const video = card.querySelector('video')
+        const video = card.querySelector<HTMLVideoElement>('video[data-src]')
         const art = video?.parentElement
         const center = art ? rect.top + art.offsetTop + art.offsetHeight / 2 : 0
         return { card, rect, video, center }
@@ -89,12 +90,11 @@ export function useGallery(
             : clamp((0.94 - center / height) / 0.82)
         }
         card.style.setProperty('--played', String(t))
-        if (phonePreview && Number.isFinite(video.duration) && (video.readyState >= 2 || video.seeking)) {
-          // Aim inside the frame so Safari
-          // never decodes the same frame twice for tiny scroll changes.
-          const fps = video.dataset.starter ? 8 : 24
-          const lastFrame = Math.max(0, Math.round(video.duration * fps) - 1)
-          seek(video, (Math.round(t * lastFrame) + 0.25) / fps)
+        if (phonePreview) {
+          for (const layer of video.parentElement!.querySelectorAll('video')) {
+            if (layer.src && Number.isFinite(layer.duration) && (layer.readyState >= 2 || layer.seeking))
+              seek(layer, previewTime(layer, t))
+          }
         } else if (!video.seeking && video.readyState >= 2 && Number.isFinite(video.duration)) {
           const target = t * (video.duration - 0.05)
           if (Math.abs(video.currentTime - target) > (sneaker ? 1 / 72 : 0.04)) video.currentTime = target
@@ -162,30 +162,49 @@ function loadPreviews(gallery: HTMLUListElement) {
 
   const clips = gallery.querySelectorAll<HTMLVideoElement>('video[data-src]')
   const smallRequests = new Map<HTMLVideoElement, AbortController>()
-  function attach(video: HTMLVideoElement, url: string, starter = false) {
-    const previous = urls.get(video)
-    if (starter) video.dataset.starter = 'loading'
-    else {
-      smallRequests.get(video)?.abort()
-      delete video.dataset.starter
-    }
+  const startersByClip = new Map<HTMLVideoElement, HTMLVideoElement>()
+  const cleanups: (() => void)[] = []
+  function release(video: HTMLVideoElement) {
+    const url = urls.get(video)
+    urls.delete(video)
     delete video.dataset.ready
-    urls.set(video, url)
-    video.src = url
-    if (previous?.startsWith('blob:')) URL.revokeObjectURL(previous)
+    if (video.hasAttribute('data-starter')) video.dataset.starter = 'idle'
+    video.removeAttribute('src')
+    video.load()
+    if (url?.startsWith('blob:')) URL.revokeObjectURL(url)
   }
 
-  async function startSmall(video: HTMLVideoElement) {
+  for (const video of clips) {
+    const small = video.parentElement?.querySelector<HTMLVideoElement>('video[data-starter]')
+    if (!small) continue
+    startersByClip.set(video, small)
+    cleanups.push(
+      watchHandoff(video, () => {
+        smallRequests.get(small)?.abort()
+        if (small.src) release(small)
+      }),
+    )
+  }
+
+  function attach(video: HTMLVideoElement, url: string) {
+    urls.set(video, url)
+    video.src = url
+  }
+
+  async function startSmall(clip: HTMLVideoElement) {
+    const video = startersByClip.get(clip)
+    if (!video || clip.dataset.ready) return
     const src = starters[video.closest<HTMLElement>('[data-exhibit]')?.dataset.exhibit ?? '']
     if (!src || closed || video.src || smallRequests.has(video)) return
-    if (src.startsWith('data:')) return attach(video, src, true)
+    if (src.startsWith('data:')) return attach(video, src)
     const controller = new AbortController()
     smallRequests.set(video, controller)
     try {
       const response = await fetch(src, { signal: controller.signal })
       if (!response.ok) return
       const blob = await response.blob()
-      if (!closed && !controller.signal.aborted && !video.src) attach(video, URL.createObjectURL(blob), true)
+      if (!closed && !controller.signal.aborted && !video.src && !clip.dataset.ready)
+        attach(video, URL.createObjectURL(blob))
     } catch {
       // The cover and the independent 24 fps download still work.
     } finally {
@@ -213,7 +232,7 @@ function loadPreviews(gallery: HTMLUListElement) {
     lastPosition = scrollY
     const queue: { video: HTMLVideoElement; distance: number }[] = []
     for (const video of near) {
-      if ((video.src && !video.dataset.starter) || active.has(video)) continue
+      if (video.src || active.has(video)) continue
       const bounds = video.getBoundingClientRect()
       const offset = bounds.top + bounds.height / 2 - innerHeight / 2
       const visible = bounds.bottom > 0 && bounds.top < innerHeight
@@ -244,7 +263,8 @@ function loadPreviews(gallery: HTMLUListElement) {
     } catch {
       // Keep a playable starter on a failed upgrade. Retry only if the
       // card leaves and re-enters the preload window.
-      if (!closed && near.delete(video) && !video.src && !smallRequests.has(video)) attach(video, src)
+      const small = startersByClip.get(video)
+      if (!closed && near.delete(video) && !video.src && !small?.src) attach(video, src)
     } finally {
       clearTimeout(timeout)
       active.delete(video)
@@ -280,11 +300,7 @@ function loadPreviews(gallery: HTMLUListElement) {
     smallRequests.forEach((controller) => controller.abort())
     observer.disconnect()
     document.removeEventListener('visibilitychange', next)
-    for (const [video, url] of urls) {
-      delete video.dataset.starter
-      delete video.dataset.ready
-      video.removeAttribute('src')
-      if (url.startsWith('blob:')) URL.revokeObjectURL(url)
-    }
+    cleanups.forEach((dispose) => dispose())
+    urls.forEach((_, video) => release(video))
   }
 }

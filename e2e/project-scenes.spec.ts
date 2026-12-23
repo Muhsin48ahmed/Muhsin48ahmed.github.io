@@ -4,7 +4,7 @@ test('civic architecture film and sample permit work without personal footage', 
   await page.goto('/#work-civic')
   const item = page.locator('#work-civic')
   await item.scrollIntoViewIfNeeded()
-  const film = item.locator('video')
+  const film = item.locator('video[data-src]')
   await expect(film).toHaveAttribute('data-ready', 'true')
   await expect(film).toHaveAttribute('data-src', /civic-parcels-scroll/)
   await item.locator('.card').click()
@@ -30,7 +30,7 @@ for (const [id, clip] of [
   test(id + ' film scrubs with the gallery and keeps a manual 3D view', async ({ page }) => {
     await page.goto('/#work-' + id)
     const item = page.locator('#work-' + id)
-    const video = item.locator('video')
+    const video = item.locator('video[data-src]')
     const position = (fraction: number) =>
       video.evaluate((el, y) => {
         const box = el.getBoundingClientRect()
@@ -60,7 +60,7 @@ test('gallery transitions overlap and reverse without changing the scroll layout
   const outgoing = page.locator('#work-churn')
   const incoming = page.locator('#work-stream')
   await outgoing.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
-  await expect(outgoing.locator('video')).toHaveAttribute('data-ready', 'true')
+  await expect(outgoing.locator('video[data-src]')).toHaveAttribute('data-ready', 'true')
   const midpoint = () =>
     incoming.evaluate((el) => {
       scrollBy({ top: el.getBoundingClientRect().top - innerHeight * 0.4, behavior: 'instant' })
@@ -83,7 +83,7 @@ test('gallery transitions overlap and reverse without changing the scroll layout
 test('the closing film passes under About and rewinds on the way back', async ({ page }) => {
   await page.goto('/#work-stream')
   const about = page.locator('#about')
-  const film = page.locator('.exhibition > li:last-child video')
+  const film = page.locator('.exhibition > li:last-child video[data-src]')
   const move = (fraction: number) =>
     about.evaluate((el, f) => {
       scrollBy({ top: el.getBoundingClientRect().top - innerHeight * f, behavior: 'instant' })
@@ -114,7 +114,7 @@ test('vertical gallery scrubs cached previews without fetching the full movies',
   await page.goto('/#work-civic')
   const card = page.locator('#work-civic')
   await card.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
-  const video = card.locator('video')
+  const video = card.locator('video[data-src]')
   await expect(video).toHaveAttribute('data-ready', 'true')
   await expect(video).toHaveAttribute('src', /^blob:/)
   const source = await video.getAttribute('data-src')

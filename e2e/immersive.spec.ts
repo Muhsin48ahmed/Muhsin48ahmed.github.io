@@ -116,8 +116,8 @@ test('each project renders its own exhibit and opens the corresponding case stud
     const title = await item.locator('.projectTitle').innerText()
     if (await item.locator('canvas').count()) {
       await expect(item.locator('.exhibit-art')).toHaveAttribute('data-ready', '')
-    } else if (await item.locator('video').count()) {
-      await expect(item.locator('video')).toHaveAttribute('data-ready', 'true')
+    } else if (await item.locator('video[data-src]').count()) {
+      await expect(item.locator('video[data-src]')).toHaveAttribute('data-ready', 'true')
     } else {
       await expect(item.locator('.screens img')).toHaveCount(2)
     }
