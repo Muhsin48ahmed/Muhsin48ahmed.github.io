@@ -34,3 +34,34 @@ test('phone artwork survives blocked media and unavailable WebGL', async ({ page
     await expect(section.locator('img').first()).toBeVisible()
   }
 })
+
+test('a delayed first film does not block the next mobile preview', async ({ page, isMobile }) => {
+  test.skip(!isMobile)
+  // Match Safari, which has no connection estimate, even on a slow CI host.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'connection', { value: undefined })
+  })
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  const first = page.waitForRequest(/civic-parcels-scroll.*\.mp4/)
+  await page.route(/civic-parcels-scroll.*\.mp4/, async (route) => {
+    await gate
+    await route.continue()
+  })
+  try {
+    await page.goto('/#work-civic', { waitUntil: 'domcontentloaded' })
+    const card = page.locator('#work-civic')
+    await card.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    await first
+    await page.locator('#work-nairobi video').evaluate((el) =>
+      el.scrollIntoView({ block: 'center', behavior: 'instant' }),
+    )
+    await expect(page.locator('#work-nairobi video')).toHaveAttribute('data-ready', 'true', { timeout: 9000 })
+    await expect(card.locator('video')).not.toHaveAttribute('data-ready', 'true')
+  } finally {
+    release()
+  }
+  await expect(page.locator('#work-civic video')).toHaveAttribute('data-ready', 'true')
+})

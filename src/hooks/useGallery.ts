@@ -27,10 +27,30 @@ export function useGallery(
     if (!gallery || list || open || !window.IntersectionObserver) return
     const near = new Set<HTMLElement>()
     const cards = gallery.querySelectorAll<HTMLElement>('[data-exhibit]')
+    const { isMobile, slowNetwork } = readDeviceHints()
+    const phonePreview = isMobile || slowNetwork
+    const pending = new Map<HTMLVideoElement, number>()
+    // A single pending position per player. Flush it on decode instead of
+    // waiting for another layout pass, even when the user reverses direction.
+    function seek(video: HTMLVideoElement, target: number) {
+      if (video.seeking) {
+        pending.set(video, target)
+        return
+      }
+      pending.delete(video)
+      if (Math.abs(video.currentTime - target) > 1 / 48) video.currentTime = target
+    }
+    function settled(event: Event) {
+      if (!phonePreview) return wake()
+      const video = event.target as HTMLVideoElement
+      const target = pending.get(video)
+      if (target !== undefined && !document.hidden && !document.querySelector('dialog[open]')) seek(video, target)
+    }
     let frame = 0
     function update() {
       frame = 0
       if (document.hidden || document.querySelector('dialog[open]')) return
+      pending.clear()
       const height = innerHeight
       let current = ''
       let closest = Infinity
@@ -67,7 +87,12 @@ export function useGallery(
             : clamp((0.94 - center / height) / 0.82)
         }
         card.style.setProperty('--played', String(t))
-        if (!video.seeking && video.readyState >= 2 && Number.isFinite(video.duration)) {
+        if (phonePreview && Number.isFinite(video.duration) && (video.readyState >= 2 || video.seeking)) {
+          // Phone clips are constant 24 fps. Aim inside the frame so Safari
+          // never decodes the same frame twice for tiny scroll changes.
+          const lastFrame = Math.max(0, Math.round(video.duration * 24) - 1)
+          seek(video, (Math.round(t * lastFrame) + 0.25) / 24)
+        } else if (!video.seeking && video.readyState >= 2 && Number.isFinite(video.duration)) {
           const target = t * (video.duration - 0.05)
           if (Math.abs(video.currentTime - target) > (sneaker ? 1 / 72 : 0.04)) video.currentTime = target
         }
@@ -94,7 +119,7 @@ export function useGallery(
     cards.forEach((card) => observer.observe(card))
     window.addEventListener('scroll', wake, { passive: true })
     window.addEventListener('resize', wake)
-    gallery.addEventListener('seeked', wake, true)
+    gallery.addEventListener('seeked', settled, true)
     gallery.addEventListener('loadeddata', wake, true)
     document.addEventListener('visibilitychange', wake)
     document.addEventListener('close', wake, true)
@@ -104,7 +129,7 @@ export function useGallery(
       cancelAnimationFrame(frame)
       window.removeEventListener('scroll', wake)
       window.removeEventListener('resize', wake)
-      gallery.removeEventListener('seeked', wake, true)
+      gallery.removeEventListener('seeked', settled, true)
       gallery.removeEventListener('loadeddata', wake, true)
       document.removeEventListener('visibilitychange', wake)
       document.removeEventListener('close', wake, true)
@@ -127,32 +152,34 @@ function loadPreviews(gallery: HTMLUListElement) {
   let lastPosition = window.scrollY
   let direction = 1
   const urls = new Map<HTMLVideoElement, string>()
-  let active: { video: HTMLVideoElement; controller: AbortController } | undefined
+  // One extra mobile slot lets the next card load while a slow request finishes.
+  const limit = isMobile && !slowNetwork ? 2 : 1
+  const active = new Map<HTMLVideoElement, AbortController>()
   let closed = false
 
-  async function next() {
-    if (closed || active || document.hidden) return
+  function next() {
+    if (closed || active.size >= limit || document.hidden) return
     if (scrollY !== lastPosition) direction = Math.sign(scrollY - lastPosition)
     lastPosition = scrollY
-    let candidate: HTMLVideoElement | undefined
-    let closest = Infinity
+    const queue: { video: HTMLVideoElement; distance: number }[] = []
     for (const video of near) {
-      if (video.src) continue
+      if (video.src || active.has(video)) continue
       const bounds = video.getBoundingClientRect()
       const offset = bounds.top + bounds.height / 2 - innerHeight / 2
       const visible = bounds.bottom > 0 && bounds.top < innerHeight
       const distance = Math.abs(offset) + (visible ? 0 : innerHeight * (offset * direction > 0 ? 1 : 2))
-      if (distance < closest) {
-        candidate = video
-        closest = distance
-      }
+      queue.push({ video, distance })
     }
-    const video = candidate
-    const src = video?.dataset.src
-    if (!video || !src) return
+    queue.sort((a, b) => a.distance - b.distance)
+    for (const { video } of queue) {
+      if (active.size >= limit) break
+      if (video.dataset.src) void download(video, video.dataset.src)
+    }
+  }
 
+  async function download(video: HTMLVideoElement, src: string) {
     const controller = new AbortController()
-    active = { video, controller }
+    active.set(video, controller)
     const timeout = window.setTimeout(() => controller.abort(), 12000)
     try {
       const response = await fetch(src, { signal: controller.signal })
@@ -167,8 +194,8 @@ function loadPreviews(gallery: HTMLUListElement) {
       if (!closed && near.has(video)) video.src = src
     } finally {
       clearTimeout(timeout)
-      active = undefined
-      void next()
+      active.delete(video)
+      next()
     }
   }
 
@@ -183,8 +210,10 @@ function loadPreviews(gallery: HTMLUListElement) {
         if (entry.isIntersecting || (video === warm && scrollY === 0)) near.add(video)
         else near.delete(video)
       }
-      if (active && !near.has(active.video)) active.controller.abort()
-      void next()
+      for (const [video, controller] of active) {
+        if (!near.has(video)) controller.abort()
+      }
+      next()
     },
     { rootMargin: ahead + 'px 0px' },
   )
@@ -192,7 +221,7 @@ function loadPreviews(gallery: HTMLUListElement) {
   document.addEventListener('visibilitychange', next)
   return () => {
     closed = true
-    active?.controller.abort()
+    active.forEach((controller) => controller.abort())
     observer.disconnect()
     document.removeEventListener('visibilitychange', next)
     for (const [video, url] of urls) {
