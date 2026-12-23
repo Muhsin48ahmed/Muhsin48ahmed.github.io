@@ -65,3 +65,21 @@ test('a delayed first film does not block the next mobile preview', async ({ pag
   }
   await expect(page.locator('#work-civic video')).toHaveAttribute('data-ready', 'true')
 })
+
+test('a slow preview body keeps its original download after headers arrive', async ({ page, isMobile }) => {
+  test.skip(!isMobile)
+  await page.addInitScript(() => {
+    const read = Response.prototype.blob
+    Response.prototype.blob = async function () {
+      if (this.url.includes('civic-parcels-scroll')) {
+        await new Promise((resolve) => setTimeout(resolve, 12500))
+      }
+      return read.call(this)
+    }
+  })
+  await page.goto('/#work-civic')
+  const preview = page.locator('#work-civic video')
+  await preview.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await expect(preview).toHaveAttribute('src', /^blob:/, { timeout: 30000 })
+  await expect(preview).toHaveAttribute('data-ready', 'true')
+})

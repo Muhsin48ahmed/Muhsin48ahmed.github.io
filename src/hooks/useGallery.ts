@@ -183,6 +183,10 @@ function loadPreviews(gallery: HTMLUListElement) {
     const timeout = window.setTimeout(() => controller.abort(), 12000)
     try {
       const response = await fetch(src, { signal: controller.signal })
+      // Time out a missing response, not a slow transfer. Restarting a
+      // partially downloaded movie as a range request stalls Safari seeks.
+      // Leaving the preload window still cancels an in-progress body.
+      clearTimeout(timeout)
       if (!response.ok) throw new Error('Preview unavailable')
       const blob = await response.blob()
       if (closed || controller.signal.aborted) return
