@@ -1,3 +1,4 @@
+import { canAnimateProject, watchProjectTransition } from './projectTransition'
 import { SoundToggle } from './SoundToggle'
 import { soundscape } from '../audio/soundscape'
 import { flushSync } from 'react-dom'
@@ -57,7 +58,7 @@ export function ProjectModal({ projects }: { projects: Project[] }) {
     if (
       !art ||
       origin?.closest<HTMLElement>('[data-exhibit]')?.dataset.exhibit !== projects[index ?? -1]?.exhibit ||
-      !document.startViewTransition ||
+      !canAnimateProject() ||
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     )
       return close()
@@ -65,9 +66,7 @@ export function ProjectModal({ projects }: { projects: Project[] }) {
       flushSync(close)
       art.style.viewTransitionName = 'project-art'
     })
-    void transition.ready.catch((error) => {
-      if (error.name !== 'AbortError') throw error
-    })
+    watchProjectTransition(transition)
     void transition.finished.finally(() => art.style.removeProperty('view-transition-name'))
   }
 
