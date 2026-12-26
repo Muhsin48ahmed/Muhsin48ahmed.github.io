@@ -1,5 +1,5 @@
 import { studioCamera } from './studioCamera'
-import type { Exhibit } from '../content/types'
+import { isSite, type Exhibit, type ModelExhibit } from '../content/types'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { frameQuality, useQuality } from './quality'
@@ -323,7 +323,7 @@ const stream: Model = (root) => {
   }
 }
 
-export const models: Record<Exhibit, Model | null> = {
+export const models: Record<ModelExhibit, Model | null> = {
   onyx: null,
   aurelia: null,
   civic,
@@ -337,7 +337,7 @@ export const models: Record<Exhibit, Model | null> = {
 }
 
 // Each piece catches a different rim light and enters from a different angle.
-const shots: Record<Exhibit, [number, number, number]> = {
+const shots: Record<ModelExhibit, [number, number, number]> = {
   onyx: [0xe6d4ad, 0.18, 0.12],
   aurelia: [0xffb379, -0.14, 0.06],
   civic: [0xffda99, 0.26, 0.09],
@@ -378,13 +378,14 @@ export function mountExhibits(gallery: HTMLElement, reduced: boolean) {
   const env = renderer ? studio(renderer) : undefined
   const cards = Array.from(gallery.querySelectorAll<HTMLElement>('[data-exhibit]'), (el) => {
     const canvas = el.querySelector('canvas')
+    const id = el.dataset.exhibit as Exhibit
     return {
       el,
       canvas,
       ctx: canvas?.getContext('2d'),
       surface: el.querySelector<HTMLElement>('.card')!,
-      shot: shots[el.dataset.exhibit as Exhibit],
-      model: models[el.dataset.exhibit as Exhibit],
+      shot: isSite(id) ? shots.bakery : shots[id],
+      model: isSite(id) ? null : models[id],
       root: new T.Group(),
       update: null as ReturnType<Model> | null,
       visible: false,

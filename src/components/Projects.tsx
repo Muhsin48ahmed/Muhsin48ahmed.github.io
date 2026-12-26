@@ -1,3 +1,4 @@
+import { isSite } from '../content/types'
 import { primePreview } from '../hooks/previewHandoff'
 import { previewImage } from '../media/cover'
 import { paths, useAudience } from './audience'
@@ -231,7 +232,7 @@ function ProjectScreens({ items }: { items: Project[] }) {
           const chapter = storyFilms[exhibit]
           const movie = chapter ?? projectFilms[exhibit]
           const preview = isMobile || slowNetwork ? movie?.phone : movie?.preview
-          const screens = exhibit === 'bakery'
+          const screens = exhibit === 'bakery' || isSite(exhibit)
           return (
             <li
               key={title}
@@ -300,7 +301,7 @@ function ProjectScreens({ items }: { items: Project[] }) {
                 onFocus={() => hoverProject(i)}
                 onPointerEnter={() => {
                   hoverProject(i)
-                  if (!movie && !saveData) void import('../world/showroom').catch(() => {})
+                  if (!movie && !screens && !saveData) void import('../world/showroom').catch(() => {})
                 }}
                 onBlur={() => hoverProject(null)}
               >

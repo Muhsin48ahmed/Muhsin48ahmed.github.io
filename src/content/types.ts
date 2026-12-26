@@ -42,7 +42,14 @@ export interface Chart {
   height: number
 }
 
-export type Exhibit = 'onyx'|'aurelia'|'civic' | 'rides' | 'aero' | 'bakery' | 'strata' | 'health' | 'churn' | 'stream'
+export const siteIds = ['buds', 'hoy', 'coffee', 'chicking', 'giorgio'] as const
+export type SiteExhibit = (typeof siteIds)[number]
+export type Exhibit = SiteExhibit | ModelExhibit
+export function isSite(id: Exhibit): id is SiteExhibit {
+  return siteIds.some(site => site === id)
+}
+
+export type ModelExhibit = 'onyx'|'aurelia'|'civic' | 'rides' | 'aero' | 'bakery' | 'strata' | 'health' | 'churn' | 'stream'
 
 export interface Project {
   exhibit: Exhibit

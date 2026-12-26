@@ -28,5 +28,7 @@ export function direct(id: Exhibit, t: number) {
       return { film: 0.5 + 0.5 * Math.sin((t - 0.5) * Math.PI) }
     case 'stream':
       return { film: 1 - t }
+    default:
+      return { film: t }
   }
 }

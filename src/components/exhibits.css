@@ -216,3 +216,71 @@
     left: 10%;
   }
 }
+
+.exhibition [data-exhibit='buds'] {
+  --surface: #08142d;
+  --light: #214e97;
+  --text: #f4f8ff;
+  --tone: #accfff;
+  --wash: #14294f;
+  --flare: #518cdf;
+}
+.exhibition [data-exhibit='hoy'] {
+  --surface: #e4d9bf;
+  --light: #fff7e7;
+  --text: #173733;
+  --tone: #375854;
+  --wash: #345b56;
+  --flare: #f2dcc0;
+}
+.exhibition [data-exhibit='coffee'] {
+  --surface: #321b13;
+  --light: #885336;
+  --text: #fff4dd;
+  --tone: #ffc58a;
+  --wash: #512f21;
+  --flare: #efb582;
+}
+.exhibition [data-exhibit='chicking'] {
+  --surface: #ffeacd;
+  --light: #fffaf0;
+  --text: #481412;
+  --tone: #962221;
+  --wash: #962221;
+  --flare: #ffb858;
+}
+.exhibition [data-exhibit='giorgio'] {
+  --surface: #2b1016;
+  --light: #75362b;
+  --text: #fff4df;
+  --tone: #eac18a;
+  --wash: #481924;
+  --flare: #bb8263;
+}
+.site-frames {
+  display: grid;
+  border-radius: 14px;
+  overflow: hidden;
+  aspect-ratio: 8 / 5;
+}
+.site-frames img {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-width: 0;
+  transition: opacity 300ms ease;
+}
+.site-controls {
+  display: flex;
+  justify-content: center;
+  gap: 1.4rem;
+}
+.site-controls button {
+  min-height: 44px;
+  border-bottom: 2px solid transparent;
+}
+.site-controls button[aria-pressed='true'] {
+  border-color: currentColor;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-frames img { transition: none; }
+}

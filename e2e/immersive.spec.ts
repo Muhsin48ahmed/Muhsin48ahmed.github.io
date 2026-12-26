@@ -1,3 +1,4 @@
+import { portfolio } from '../src/content/portfolio'
 import { expect, test, waitForLoader } from './fixtures'
 
 test.describe('immersive view', () => {
@@ -30,9 +31,9 @@ test.describe('immersive view', () => {
     await page.getByRole('button', { name: /Helix/ }).click()
     await expect(page.getByRole('button', { name: /Helix/ })).toHaveAttribute('aria-pressed', 'true')
     await page.getByText('List view').click()
-    await expect(page.locator('.list .card')).toHaveCount(10)
+    await expect(page.locator('.list .card')).toHaveCount(portfolio.projects.length)
     await page.getByText('Gallery view').click()
-    await expect(page.locator('.card:visible')).toHaveCount(10)
+    await expect(page.locator('.card:visible')).toHaveCount(portfolio.projects.length)
     await page.locator('.pin').nth(1).click()
     await expect(page.locator('.milestone button').nth(1)).toHaveAttribute('aria-expanded', 'true')
   })
@@ -107,10 +108,10 @@ test.describe('immersive view', () => {
 
 test('each project renders its own exhibit and opens the corresponding case study', async ({ page }) => {
   await page.goto('/')
-  // Ten sequential case studies share a software WebGL renderer in headless Chrome.
+  // Sequential case studies share a software WebGL renderer in headless Chrome.
   test.setTimeout(240_000)
   const exhibits = page.locator('[data-exhibit]')
-  await expect(exhibits).toHaveCount(10)
+  await expect(exhibits).toHaveCount(portfolio.projects.length)
   for (const item of await exhibits.all()) {
     await item.scrollIntoViewIfNeeded()
     const title = await item.locator('.projectTitle').innerText()
@@ -122,7 +123,15 @@ test('each project renders its own exhibit and opens the corresponding case stud
       await expect(item.locator('.screens img')).toHaveCount(2)
     }
     await item.locator('button').click()
-    await expect(page.getByRole('dialog', { name: title })).toBeVisible()
+    const dialog = page.getByRole('dialog', { name: title })
+    await expect(dialog).toBeVisible()
+    if (await dialog.locator('.site-tour').count()) {
+      await expect(dialog.getByRole('link', { name: /live demo/i })).toHaveAttribute('href', /^https:\/\/muhsin48ahmed\.github\.io\//)
+      await dialog.locator('.site-controls button').last().click()
+      const preview = dialog.locator('.site-frames img').last()
+      await expect(preview).toHaveAttribute('aria-hidden', 'false')
+      await expect.poll(() => preview.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBe(1200)
+    }
     await page.keyboard.press('Escape')
   }
 })

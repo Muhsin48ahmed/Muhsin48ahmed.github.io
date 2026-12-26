@@ -1,5 +1,10 @@
 import type { Exhibit } from './types'
 export const outcomes: Record<Exhibit, string> = {
+  buds: 'Visitors can inspect the case, earbuds and internal battery in one scene.',
+  hoy: 'Both languages lead to a room-specific WhatsApp enquiry.',
+  coffee: 'Visitors can scrub through the pour in either direction.',
+  chicking: 'Diners can narrow the menu by flavour and search within it.',
+  giorgio: 'Guests can explore the dining room and browse dishes by course.',
   civic: 'More than 16,000 verifiable documents issued across three languages.',
   rides:
     'The calibrated model reached 0.78 ROC-AUC on held-out trips. Predicting the size of the surcharge remained unreliable.',
@@ -13,6 +18,26 @@ export const outcomes: Record<Exhibit, string> = {
   stream: 'Five models compared on more than 100,000 ratings.',
 }
 export const decisions: Record<Exhibit, [string, string]> = {
+  buds: [
+    'Split the imported geometry at the seam and rotate the lid around a hinge.',
+    'A different case model would need its own seam and hinge coordinates.',
+  ],
+  hoy: [
+    'Keep availability and rates in a small configuration file.',
+    'The owner needs to update availability when a room changes hands.',
+  ],
+  coffee: [
+    'Use image sequences for precise control of each frame.',
+    'Decoded frames need memory, especially on mobile.',
+  ],
+  chicking: [
+    'Keep the branch hours and menu in local data files.',
+    'Changes to prices or hours require a fresh deployment.',
+  ],
+  giorgio: [
+    'Drive the walkthrough from scroll position so visitors set the pace.',
+    'The transitions need careful timing on short screens.',
+  ],
   civic: [
     'Service approvals vary by department. Versioned workflows let each service follow its own route.',
     'A shared workflow engine reduces duplicate logic, but each change needs a clear record of which version an application follows.',
@@ -56,6 +81,11 @@ export const decisions: Record<Exhibit, [string, string]> = {
 }
 
 export const roles: Record<Exhibit, string> = {
+  buds: '3D modelling and interaction',
+  hoy: 'Bilingual rental listings and enquiries',
+  coffee: 'Scroll animation and drink configurator',
+  chicking: 'Menu search and interactive product display',
+  giorgio: 'Restaurant redesign and motion direction',
   civic: 'Service workflows, payments and record search',
   rides: 'Trip analysis, feature engineering and model evaluation',
   onyx: 'Vehicle configurator, inventory and viewing requests',

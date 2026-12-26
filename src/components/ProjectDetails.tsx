@@ -1,3 +1,4 @@
+import { isSite } from '../content/types'
 import { CivicWorkflow, StudyCharts } from './ProjectEvidence'
 import { ArrowUpRightIcon } from '@phosphor-icons/react/dist/csr/ArrowUpRight'
 import type { Project } from '../content/types'
@@ -47,6 +48,7 @@ export function ProjectDetails({
       {immersive && (project.exhibit === 'churn' || project.exhibit === 'rides') ? (
         <StudyCharts project={project} />
       ) : (
+        !(immersive && isSite(project.exhibit)) &&
         project.charts &&
         project.charts.length > 0 && (
           <ul className="mt-5 grid grid-cols-2 gap-2">

@@ -1,3 +1,4 @@
+import { isSite } from '../content/types'
 import { useEffect, useRef, useState } from 'react'
 import { lazy, Suspense } from 'react'
 const Workbench = lazy(() => import('./Workbench'))
@@ -143,6 +144,11 @@ const scenes = [
   [55, 'Contact', 'contact'],
 ] as const
 const treatments = {
+  buds: 'Inside the charging case',
+  hoy: 'A room in Jigjiga',
+  coffee: 'From espresso to iced latte',
+  chicking: 'Choosing a flavour in Kampala',
+  giorgio: 'From Portland Street to the table',
   onyx: 'From paintwork to driver’s seat',
   aurelia: 'Inside the villa',
   civic: 'From application to approval',
@@ -168,7 +174,7 @@ function ProductShot({ project, p }: { project: Project; p: number }) {
   return (
     <div className="product-shot" data-id={id}>
       <ProjectWorld project={project} film={shot.film} conditions={{ ...shot, wire: p < 0.24 }} />
-      {p < 0.26 && (
+      {!isSite(id) && p < 0.26 && (
         <pre style={{ opacity: Math.min(1, (0.26 - p) * 17) }}>
           {code.slice(0, Math.ceil(p * 6 * code.length))}▏
         </pre>

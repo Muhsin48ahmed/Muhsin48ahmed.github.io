@@ -1,9 +1,10 @@
+import { previewImage } from '../media/cover'
 import { CivicPermit } from './CivicPermit'
 import { Playground } from './Playground'
 import { BuildNotes } from './BuildNotes'
 import { useEffect, useRef, useState } from 'react'
 import { projectFilms, storyFilms } from './StudioFootage'
-import type { Exhibit, Project } from '../content/types'
+import { isSite, type ModelExhibit as Exhibit, type Project } from '../content/types'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 import type { Shot, Styling, mountShowroom } from '../world/showroom'
 
@@ -19,16 +20,48 @@ const chapters: Record<Exhibit, string[]> = {
   aurelia: ['Entrance', 'Terrace', 'Floor plan'],
   stream: ['Reel', 'Frames', 'Sequence'],
 }
-export function ProjectWorld({
-  project,
-  conditions,
-  film,
-}: {
+type WorldProps = {
   film?: number
   project: Project
   conditions?: Omit<Shot, 'step'>
-}) {
-  const id = project.exhibit
+}
+
+export function ProjectWorld(props: WorldProps) {
+  const id = props.project.exhibit
+  return isSite(id) ? <SiteTour key={id} {...props} /> : <ModelWorld {...props} id={id} />
+}
+
+function SiteTour({ project, film }: WorldProps) {
+  const [active, select] = useState(0)
+  const detailOpacity = film === undefined ? active : Math.min(1, Math.max(0, (film - 0.46) * 12))
+  return (
+    <section className="project-world site-tour" data-world={project.exhibit} aria-label="Website preview">
+      <div className="site-frames">
+        {project.charts?.map(({ src, alt }, i) => (
+          <img
+            key={src}
+            src={src}
+            onError={previewImage(src).onError}
+            alt={alt}
+            aria-hidden={Math.round(detailOpacity) !== i}
+            style={{ opacity: i === 0 ? 1 : detailOpacity }}
+          />
+        ))}
+      </div>
+      {film === undefined && (
+        <div className="site-controls">
+          {project.charts?.map(({ src }, i) => (
+            <button key={src} aria-pressed={active === i} onClick={() => select(i)}>
+              {i === 0 ? 'Homepage' : 'Details'}
+            </button>
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}
+
+function ModelWorld({ project, conditions, film, id }: WorldProps & { id: Exhibit }) {
   const chapter = storyFilms[id]
   const movie = chapter ?? projectFilms[id]
   const [stage, setStage] = useState(0)

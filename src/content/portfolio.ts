@@ -1,6 +1,7 @@
 import type { Portfolio } from './types'
 
-/** All site copy, taken from the CV. Edit here — the 3D world reads from this too. */
+import { webProjects } from './webProjects'
+
 export const portfolio: Portfolio = {
   profile: {
     name: 'Muhsin Ahmed',
@@ -218,6 +219,7 @@ export const portfolio: Portfolio = {
         { src: '/charts/strata-open.jpg', alt: 'The four layers inside the STRATA can', width: 1152, height: 720 },
       ],
     },
+    ...webProjects,
     {
       exhibit: 'health',
       title: 'Unified Public Health Information System',

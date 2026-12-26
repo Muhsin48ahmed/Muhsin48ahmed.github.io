@@ -11,7 +11,7 @@ test('phone artwork survives blocked media and unavailable WebGL', async ({ page
   const images = page.locator(
     '#hero .art-stage img, .hero-byline img, .portrait-frame img, .exhibition .poster, .exhibition .screens img',
   )
-  await expect(images).toHaveCount(14)
+  await expect(images).toHaveCount(24)
   await expect
     .poll(() =>
       images.evaluateAll((nodes) =>
